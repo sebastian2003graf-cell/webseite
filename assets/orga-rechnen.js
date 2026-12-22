@@ -141,6 +141,9 @@
     (lvd || []).forEach(function (l) { if (l.person) n[l.person] = (n[l.person] || 0) + 1; });
     return n;
   }
+  // Von Hand getippte Namen: Groß- und Kleinschreibung und Leerzeichen am Rand egal
+  function gleich(x, y) { return !!x && !!y && String(x).trim().toLowerCase() === String(y).trim().toLowerCase(); }
+  function drin(liste, p) { return (liste || []).some(function (x) { return gleich(x, p); }); }
   function waehle(kandidaten, zaehler, anzahl, zufall) {
     var mit = kandidaten.map(function (name) { return { name: name, n: zaehler[name] || 0, los: zufall() }; });
     mit.sort(function (a, b) { return a.n - b.n || a.los - b.los; });
@@ -163,13 +166,13 @@
         var fehlt = opt.proSchicht - hat.length;
         if (fehlt <= 0) return;
         var da = function (p) { return !opt.da || opt.da(p, iso); };
-        var kand = opt.personen.filter(function (p) { return schonDieseNacht.indexOf(p) < 0 && da(p); });
+        var kand = opt.personen.filter(function (p) { return !drin(schonDieseNacht, p) && da(p); });
         var gewaehlt = waehle(kand, zaehler, fehlt, zufall);
         // Zu wenige Leute für eine Schicht je Person? Dann darf jemand ein zweites Mal ran, aber nicht direkt anschließend.
         if (gewaehlt.length < fehlt) {
           var vorher = i > 0 ? (bestehend[iso + '|' + opt.schichten[i - 1]] || []) : [];
           var nachher = i < opt.schichten.length - 1 ? (bestehend[iso + '|' + opt.schichten[i + 1]] || []) : [];
-          var noch = opt.personen.filter(function (p) { return da(p) && hat.indexOf(p) < 0 && gewaehlt.indexOf(p) < 0 && vorher.indexOf(p) < 0 && nachher.indexOf(p) < 0; });
+          var noch = opt.personen.filter(function (p) { return da(p) && !drin(hat, p) && !drin(gewaehlt, p) && !drin(vorher, p) && !drin(nachher, p); });
           gewaehlt = gewaehlt.concat(waehle(noch, zaehler, fehlt - gewaehlt.length, zufall));
         }
         gewaehlt.forEach(function (p) { zaehler[p] = (zaehler[p] || 0) + 1; schonDieseNacht.push(p); });
@@ -185,9 +188,10 @@
     var belegt = {};
     (opt.lvd || []).forEach(function (l) { if (l.person) belegt[l.datum] = l.person; });
     var neu = [], gestern = null;
-    opt.tage.forEach(function (iso) {
+    opt.tage.forEach(function (iso, i) {
       if (belegt[iso]) { gestern = belegt[iso]; return; }
-      var kand = opt.personen.filter(function (p) { return p !== gestern && (!opt.da || opt.da(p, iso)); });
+      var morgen = belegt[opt.tage[i + 1]] || null; // schon von Hand eingetragen
+      var kand = opt.personen.filter(function (p) { return !gleich(p, gestern) && !gleich(p, morgen) && (!opt.da || opt.da(p, iso)); });
       var p = waehle(kand, zaehler, 1, zufall)[0];
       if (p) { zaehler[p] = (zaehler[p] || 0) + 1; neu.push({ datum: iso, person: p }); }
       gestern = p || null;
@@ -222,7 +226,12 @@
       case 'todo.neu': if (s.todo) s.todo.push({ id: v.id, text: v.text, wer: v.wer || '', erledigt: false, wartet: true }); break;
       case 'todo.erledigt': (s.todo || []).forEach(function (t) { if (t.id === v.tid) t.erledigt = !!v.erledigt; }); break;
       case 'person.neu':
-        if (s.personen && !s.personen.some(function (p) { return p.name.toLowerCase() === String(v.name).toLowerCase(); })) s.personen.push({ name: v.name, geld: !!v.geld, wache: v.wache !== false, lvd: v.lvd !== false });
+        if (s.personen) {
+          var da = s.personen.filter(function (p) { return p.name.toLowerCase() === String(v.name).toLowerCase(); })[0];
+          // Schon da (z. B. von einem anderen Handy angelegt): nur das geänderte Feld übernehmen
+          if (da) { if (v.feld === 'geld' || v.feld === 'wache' || v.feld === 'lvd') da[v.feld] = v.feld === 'geld' ? !!v.geld : v[v.feld] !== false; }
+          else s.personen.push({ name: v.name, geld: !!v.geld, wache: v.wache !== false, lvd: v.lvd !== false });
+        }
         break;
       case 'person.setze': (s.personen || []).forEach(function (p) { if (p.name === v.name) p[v.feld] = !!v.wert; }); break;
       case 'bk.einzahlung': neuBk({ art: 'Einzahlung', name: v.name, betrag: Number(v.betrag), bei: v.bei, notiz: v.notiz || '' }); break;

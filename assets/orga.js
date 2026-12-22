@@ -39,7 +39,7 @@
   let netz = { laeuft: false, zuletzt: null, fehler: '' };
   const E = {}; // Entwürfe der Eingabefelder, damit beim Neuzeichnen nichts verloren geht
   let tab = null;
-  let offenesDetail = null;
+  const offeneKarten = new Set(); // aufgeklappte Teilnehmer-Karten
 
   // ---------------------------------------------------------------------------
   // Kleine Helfer
@@ -122,9 +122,20 @@
   }
   // Textfeld, das sein Getipptes über ein Neuzeichnen rettet (id muss fest sein). Nach dem Speichern vergessen().
   function merke(inp) {
+    const alt = inp.value;
     if (E[inp.id] !== undefined) inp.value = E[inp.id];
     inp.addEventListener('input', () => { E[inp.id] = inp.value; });
+    sichernBeimVerlassen(inp, alt);
     return inp;
+  }
+  // Wird ein Feld beim Neuzeichnen ersetzt, melden Safari und Firefox am neuen Feld kein change mehr, wenn man
+  // danach nichts mehr tippt. Dann beim Verlassen selbst auslösen, solange der Entwurf noch nicht gespeichert ist.
+  function sichernBeimVerlassen(inp, alt) {
+    inp.addEventListener('blur', () => {
+      if (E[inp.id] === undefined || document.activeElement === inp) return; // nur App gewechselt oder Handy gesperrt: weiter Entwurf
+      if (inp.value === alt) { delete E[inp.id]; return; } // nichts geändert, sonst überschreibt der alte Entwurf später andere
+      inp.dispatchEvent(new Event('change'));
+    });
   }
   const vergessen = (inp) => { delete E[inp.id]; };
   function liste(namen, id) { return h('datalist', { id: id }, namen.map((n) => h('option', { value: n }))); }
@@ -162,6 +173,7 @@
   }
 
   function vorgang(art, daten, still) {
+    if (!schluessel) { zeichne(); return null; } // Link gesperrt: nichts mehr annehmen
     const v = Object.assign({ id: neueId(), zeit: jetztIso(), art: art }, daten);
     warte.push(v);
     if (!schreib(SP.warte, warte)) {
@@ -220,7 +232,7 @@
       netz.fehler = navigator.onLine === false ? 'Kein Netz' : 'Keine Verbindung';
     } finally {
       netz.laeuft = false;
-      zeichne();
+      hintergrundZeichnen();
     }
   }
 
@@ -260,7 +272,30 @@
   // ---------------------------------------------------------------------------
   // Zeichnen
   // ---------------------------------------------------------------------------
+  // Antworten vom Server zeichnen die Seite nicht neu, solange jemand in einem Feld tippt, das noch nicht
+  // gespeichert ist, oder gerade den Finger auf dem Bildschirm hat. Sonst würde das Feld oder der Knopf unter dem
+  // Finger ersetzt. Nachgeholt wird, sobald das Feld verlassen oder der Finger gehoben ist.
+  let zeichnenOffen = false, zeichnenTimer = null, gedruecktSeit = 0;
+  const gedrueckt = () => gedruecktSeit > 0 && Date.now() - gedruecktSeit < 5000;
+  function tipptGerade() {
+    const el = document.activeElement;
+    return !!(el && el.id && app.contains(el) && /^(INPUT|TEXTAREA)$/.test(el.tagName) && E[el.id] !== undefined);
+  }
+  function hintergrundZeichnen() {
+    if (schluessel && (tipptGerade() || gedrueckt())) { zeichnenOffen = true; zeigeNetz(); return; }
+    zeichne();
+  }
+  function nachholen() {
+    if (!zeichnenOffen) return;
+    clearTimeout(zeichnenTimer);
+    zeichnenTimer = setTimeout(() => { if (zeichnenOffen && !tipptGerade() && !gedrueckt()) zeichne(); }, 400);
+  }
+  document.addEventListener('focusout', nachholen, true);
+  document.addEventListener('pointerdown', () => { gedruecktSeit = Date.now(); }, true);
+  ['pointerup', 'pointercancel'].forEach((t) => document.addEventListener(t, () => { gedruecktSeit = 0; nachholen(); }, true));
+
   function zeichne() {
+    zeichnenOffen = false; clearTimeout(zeichnenTimer);
     zeigeNetz();
     if (!schluessel) {
       app.replaceChildren(h('div', { klasse: 'karte' }, gesperrt ? [h('h1', { text: 'Kein Zugang' }), h('p', { text: gesperrt }),
@@ -358,14 +393,14 @@
 
   function tnKarte(t) {
     const id = 'tn_' + t.nr;
-    const offen = offenesDetail === t.nr;
+    const offen = offeneKarten.has(t.nr);
     const d = h('details', { klasse: 'person', open: offen || null }, [
       h('summary', {}, [
         h('span', { klasse: 'name' }, [h('b', { text: t.name }), h('small', { text: [t.kind ? (t.alter ? t.alter + ' Jahre' : 'Kind') : 'Leiter', t.stufe, t.zelt ? 'Zelt ' + t.zelt : '', t.wartet ? 'wird gespeichert' : ''].filter(Boolean).join(' · ') })]),
         h('span', { klasse: 'chips' }, [t.hinweis ? h('span', { klasse: 'chip blau', text: 'Hinweis', title: 'Gesundheits- oder Essenshinweis, steht in der Notfallliste' }) : null, keineFotos(t) ? h('span', { klasse: 'chip gelb', text: 'keine Fotos', title: fotoText(t) }) : null, bezahltChip(t)])
       ])
     ]);
-    d.addEventListener('toggle', () => { offenesDetail = d.open ? t.nr : (offenesDetail === t.nr ? null : offenesDetail); });
+    d.addEventListener('toggle', () => { if (d.open) offeneKarten.add(t.nr); else offeneKarten.delete(t.nr); });
     if (!t.wartet && darf('tn.')) {
       const set = (feldName, wert) => vorgang('tn.setze', { nr: t.nr, cid: t.cid, feld: feldName, wert: wert });
       const soll = Number(t.betragSoll) || 0;
@@ -559,7 +594,7 @@
   const hakenId = (f, name) => 'hk_' + f + '_' + Array.from(name.toLowerCase()).map((c) => c.charCodeAt(0).toString(36)).join('');
   function personSetzen(p, f, wert) {
     if (p.inListe) vorgang('person.setze', { name: p.name, feld: f, wert: wert });
-    else vorgang('person.neu', { name: p.name, geld: f === 'geld' ? wert : false, wache: f === 'wache' ? wert : true, lvd: f === 'lvd' ? wert : true });
+    else vorgang('person.neu', { name: p.name, geld: f === 'geld' ? wert : false, wache: f === 'wache' ? wert : true, lvd: f === 'lvd' ? wert : true, feld: f });
   }
   // Auswahl vor dem Auslosen: alle Kandidaten mit Haken, abhaken wer nicht mitmacht
   function werMachtMit(a, f, titel, offen) {
@@ -584,13 +619,15 @@
     el.append(werMachtMit(a, 'wache', 'Wer macht Wache?', !(a.wache || []).some((w) => w.personen.length)));
     el.append(h('div', { klasse: 'knopfreihe' }, [
       knopf('Leere Schichten auslosen', () => {
-        const neu = R.wacheAuslosen({ naechte: naechte(a), schichten, personen: leute, proSchicht: pro, wache: a.wache, da: daFunktion(a) });
+        const j = ansicht() || a; // frisch, mit dem, was gerade von Hand eingetippt wurde
+        const leute = kandidaten(j).filter((p) => p.wache).map((p) => p.name);
+        const neu = R.wacheAuslosen({ naechte: naechte(j), schichten, personen: leute, proSchicht: pro, wache: j.wache, da: daFunktion(j) });
         neu.forEach((w) => warte.push({ id: neueId(), zeit: jetztIso(), art: 'wa.setze', datum: w.datum, schicht: w.schicht, personen: w.personen }));
         schreib(SP.warte, warte); toast(neu.length ? neu.length + ' Schichten ausgelost' : !leute.length ? 'Niemand für Wache angehakt' : 'Keine Schicht mehr frei, die jemand übernehmen kann'); zeichne(); senden();
       }),
       knopf('Wachplan drucken', () => drucke('Wachplan', druckWache(a)), 'leer'),
       sicherKnopf('Plan leeren', () => {
-        (a.wache || []).forEach((w) => { if (w.personen.length) warte.push({ id: neueId(), zeit: jetztIso(), art: 'wa.setze', datum: w.datum, schicht: w.schicht, personen: [] }); });
+        ((ansicht() || a).wache || []).forEach((w) => { if (w.personen.length) warte.push({ id: neueId(), zeit: jetztIso(), art: 'wa.setze', datum: w.datum, schicht: w.schicht, personen: [] }); });
         schreib(SP.warte, warte); zeichne(); senden();
       }, 'leer')
     ]));
@@ -631,7 +668,9 @@
     el.append(werMachtMit(a, 'lvd', 'Wer macht LVD?', !(a.lvd || []).some((l) => l.person)));
     el.append(h('div', { klasse: 'knopfreihe' }, [
       knopf('Leere Tage auslosen', () => {
-        const neu = R.lvdAuslosen({ tage: lagerTage(a), personen: leute, lvd: a.lvd, da: daFunktion(a) });
+        const j = ansicht() || a; // frisch, mit dem, was gerade von Hand eingetippt wurde
+        const leute = kandidaten(j).filter((p) => p.lvd).map((p) => p.name);
+        const neu = R.lvdAuslosen({ tage: lagerTage(j), personen: leute, lvd: j.lvd, da: daFunktion(j) });
         neu.forEach((l) => warte.push({ id: neueId(), zeit: jetztIso(), art: 'lvd.setze', datum: l.datum, person: l.person }));
         schreib(SP.warte, warte); toast(neu.length ? neu.length + ' Tage ausgelost' : !leute.length ? 'Niemand für LVD angehakt' : 'Kein Tag mehr frei, den jemand übernehmen kann'); zeichne(); senden();
       }),
@@ -770,13 +809,13 @@
     if (E.bk_bei === undefined) E.bk_bei = lies(SP.bei, ichDa) || ichDa || '';
 
     if (schreiben) {
-      const namen = Array.from(new Set((a.namen || []).concat(geldLeute, Object.keys(b.eingezahlt || {})))).filter(Boolean).sort((x, y) => x.localeCompare(y, 'de'));
+      const namen = Array.from(new Set((a.namen || []).concat((a.personen || []).map((p) => p.name), Object.keys(b.eingezahlt || {})))).filter(Boolean).sort((x, y) => x.localeCompare(y, 'de'));
       const nf = namenFeld(namen);
       const betragEl = feld('bk_betrag', { type: 'text', inputmode: 'decimal', placeholder: '0,00', 'aria-label': 'Betrag in Euro' });
       el.append(h('section', { klasse: 'karte schnell' }, [
         h('h2', { text: 'Einzahlung' }),
         // Name eintippen, darunter erscheinen sofort passende Namen zum Antippen: alle angemeldeten Leiter,
-        // die Personen aus "Mehr" und alle, die schon eingezahlt haben. Gäste tippt man einfach ganz ein.
+        // alle aus dem Blatt Personen (Mehr, Personen) und alle, die schon eingezahlt haben. Gäste tippt man ganz ein.
         nf,
         h('div', { klasse: 'zeile' }, [h('span', { klasse: 'beschr', text: 'Betrag (€)' }), h('div', { klasse: 'betraege' }, [10, 20, 30, 50].map((n) => knopf(n + ' €', () => { E.bk_betrag = String(n); betragEl.value = String(n); }, 'leer klein'))), betragEl]),
         beschriftet('Geld ist bei', auswahl('bk_bei', [['', 'bitte wählen']].concat(geldLeute))),
@@ -877,11 +916,13 @@
       ]));
       el.append(h('details', { klasse: 'karte', open: E.bk_gl_offen || null, ontoggle: (e) => { E.bk_gl_offen = e.target.open; } }, [
         h('summary', { text: 'Getränke und Preise' }),
-        h('p', { klasse: 'klein', text: 'Preis je Kiste im Einkauf, so wie er auf der Rechnung steht. Was ihr nicht bestellt, entfernen. Ein entferntes Getränk kommt wieder, wenn ihr es unten mit gleichem Namen neu anlegt, der Preis darf dabei leer bleiben.' }),
+        h('p', { klasse: 'klein', text: 'Preis je Kiste im Einkauf, so wie er auf der Rechnung steht. Was ihr nicht bestellt, entfernen. Ein entferntes Getränk kommt wieder, wenn ihr es unten mit gleichem Namen neu anlegt. Den Preis dann neu eintragen, er darf beim Anlegen auch leer bleiben.' }),
         h('div', { klasse: 'getraenkeliste' }, bk.getraenke.map((g) => {
           const id = hakenId('preis', g.name);
-          const inp = h('input', { klasse: 'feld', inputmode: 'decimal', value: E[id] !== undefined ? E[id] : (g.preis ? g.preis.toFixed(2).replace('.', ',') : ''), placeholder: 'fehlt', 'aria-label': 'Preis ' + g.name, id: id });
+          const gespeichert = g.preis ? g.preis.toFixed(2).replace('.', ',') : '';
+          const inp = h('input', { klasse: 'feld', inputmode: 'decimal', value: E[id] !== undefined ? E[id] : gespeichert, placeholder: 'fehlt', 'aria-label': 'Preis ' + g.name, id: id });
           inp.addEventListener('input', () => { E[id] = inp.value; });
+          sichernBeimVerlassen(inp, gespeichert);
           inp.addEventListener('change', () => {
             if (inp.value.trim() === '') { delete E[id]; return; }
             const p = zahl(inp.value);
@@ -891,6 +932,8 @@
           let sicher = null;
           const weg = h('button', { type: 'button', klasse: 'knopf leer klein', text: 'entfernen', 'aria-label': g.name + ' entfernen' });
           weg.addEventListener('click', () => {
+            const gebucht = (b.getraenke || []).some((x) => x.name.toLowerCase() === g.name.toLowerCase() && x.bestand !== null);
+            if (gebucht) { toast(g.name + ' hat schon Lieferungen oder eine Inventur und bleibt bis nach dem Lager in der Liste'); return; }
             if (!sicher) { weg.textContent = 'Wirklich?'; sicher = setTimeout(() => { sicher = null; weg.textContent = 'entfernen'; }, 3000); return; }
             clearTimeout(sicher); vorgang('bk.getraenkWeg', { name: g.name }); toast(g.name + ' entfernt');
           });
@@ -918,8 +961,10 @@
       knopf('Preisliste drucken', () => drucke('Preisliste Kinderkasse', [h('table', { klasse: 'tabelle gross' }, h('tbody', {}, bk.kinderpreise.map((p) => h('tr', {}, [h('td', { text: p.artikel }), h('td', { text: euro(p.preis) })]))))], { ohneKopf: true }), 'leer klein'),
       h('div', { klasse: 'raster2' }, bk.kinderpreise.map((p) => {
         const id = hakenId('kp', p.artikel);
-        const inp = h('input', { klasse: 'feld', inputmode: 'decimal', value: E[id] !== undefined ? E[id] : Number(p.preis).toFixed(2).replace('.', ','), 'aria-label': 'Preis ' + p.artikel, disabled: schreiben ? null : true, id: id });
+        const gespeichert = Number(p.preis).toFixed(2).replace('.', ',');
+        const inp = h('input', { klasse: 'feld', inputmode: 'decimal', value: E[id] !== undefined ? E[id] : gespeichert, 'aria-label': 'Preis ' + p.artikel, disabled: schreiben ? null : true, id: id });
         inp.addEventListener('input', () => { E[id] = inp.value; });
+        sichernBeimVerlassen(inp, gespeichert);
         inp.addEventListener('change', () => { const v = zahl(inp.value); if (v === null || v < 0) { toast('Preis als Zahl eintragen'); return; } delete E[id]; vorgang('bk.kinderpreis', { artikel: p.artikel, preis: v }, true); p.preis = v; inp.value = v.toFixed(2).replace('.', ','); });
         return beschriftet(p.artikel, inp);
       }))
@@ -1027,7 +1072,7 @@
       }))
     ]));
     if (a.belegung) {
-      el.append(h('details', { klasse: 'karte' }, [h('summary', { text: 'Wie viele essen mit' }), h('div', { klasse: 'scroll' }, belegungTabelle(a)),
+      el.append(h('details', { klasse: 'karte', open: E.ku_bel_offen || null, ontoggle: (e) => { E.ku_bel_offen = e.target.open; } }, [h('summary', { text: 'Wie viele essen mit' }), h('div', { klasse: 'scroll' }, belegungTabelle(a)),
         h('p', { klasse: 'klein', text: 'Besonderheiten beim Essen (Allergien) bitte bei der Lagerleitung erfragen, sie stehen nicht hier.' })]));
     }
   }
@@ -1048,7 +1093,7 @@
       }
     } catch (e) { /* ohne Netz: Foto geht mit dem Beleg */ }
     if (belegFoto) belegFoto.liest = false;
-    zeichne();
+    zeichne(); // sofort, damit der gelesene Betrag zu sehen ist, bevor jemand speichert
   }
 
   function verkleinern(datei, max, qualitaet) {

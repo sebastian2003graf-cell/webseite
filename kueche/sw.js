@@ -1,5 +1,5 @@
 /* Offline-Speicher für diese App-Seite. Version ändert sich mit jedem neuen Hochladen der Skripte. */
-const CACHE = 'stamm-app-14388a0bdc';
+const CACHE = 'stamm-app-757aab4450';
 const DATEIEN = ['./', '../assets/style.css', '../assets/orga.css', '../assets/konfig.js', '../assets/orga-rechnen.js', '../assets/orga.js'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(DATEIEN)
