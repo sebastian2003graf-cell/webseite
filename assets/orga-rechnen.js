@@ -168,7 +168,8 @@
         // Zu wenige Leute für eine Schicht je Person? Dann darf jemand ein zweites Mal ran, aber nicht direkt anschließend.
         if (gewaehlt.length < fehlt) {
           var vorher = i > 0 ? (bestehend[iso + '|' + opt.schichten[i - 1]] || []) : [];
-          var noch = opt.personen.filter(function (p) { return da(p) && hat.indexOf(p) < 0 && gewaehlt.indexOf(p) < 0 && vorher.indexOf(p) < 0; });
+          var nachher = i < opt.schichten.length - 1 ? (bestehend[iso + '|' + opt.schichten[i + 1]] || []) : [];
+          var noch = opt.personen.filter(function (p) { return da(p) && hat.indexOf(p) < 0 && gewaehlt.indexOf(p) < 0 && vorher.indexOf(p) < 0 && nachher.indexOf(p) < 0; });
           gewaehlt = gewaehlt.concat(waehle(noch, zaehler, fehlt - gewaehlt.length, zufall));
         }
         gewaehlt.forEach(function (p) { zaehler[p] = (zaehler[p] || 0) + 1; schonDieseNacht.push(p); });
@@ -237,8 +238,12 @@
       case 'bk.getraenk':
         if (s.bierkasse) {
           var g = s.bierkasse.getraenke.filter(function (x) { return x.name.toLowerCase() === String(v.name).toLowerCase(); })[0];
-          if (g) g.preis = Number(v.preis); else s.bierkasse.getraenke.push({ name: v.name, preis: Number(v.preis) });
+          var ohnePreis = v.preis === '' || v.preis === null || v.preis === undefined;
+          if (g) { if (!ohnePreis) g.preis = Number(v.preis); } else s.bierkasse.getraenke.push({ name: v.name, preis: ohnePreis ? 0 : Number(v.preis) });
         }
+        break;
+      case 'bk.getraenkWeg':
+        if (s.bierkasse) s.bierkasse.getraenke = s.bierkasse.getraenke.filter(function (x) { return x.name.toLowerCase() !== String(v.name).toLowerCase(); });
         break;
       case 'bk.kinderpreis':
         if (s.bierkasse) {

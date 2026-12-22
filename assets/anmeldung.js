@@ -142,6 +142,13 @@
 
   // ------------------------------------------------------------ Assistent
   function speicherSchluessel(f) { return 'anmeldung-' + PFAD + '-' + f.key; }
+  // Geschwister in einer Anmeldung: diese Angaben gelten für alle Kinder der Familie, alles andere gibt es je Kind.
+  // Die Felder eines Geschwisterkinds heißen g<Nummer>__<Feld>, z. B. g1__vorname. Abgeschickt wird jedes Kind einzeln.
+  const GEMEINSAM = ['strasse', 'plz_ort', 'eltern_name', 'eltern_telefon', 'eltern_telefon2', 'eltern_email', 'hinweise_gelesen', 'unterschrift', 'wie_erfahren', 'anmerkungen'];
+  const MAX_GESCHWISTER = 5;
+  const gKey = (id, key) => 'g' + id + '__' + key;
+  const grundKey = (k) => { const i = k.indexOf('__'); return i > 0 ? k.slice(i + 2) : k; };
+  const jeKind = (felder) => felder.filter((fd) => GEMEINSAM.indexOf(fd.key) < 0);
   // Der Entwurf liegt nur im Speicher dieses Tabs (sessionStorage) und ist weg, sobald der Tab zu ist.
   // Alte Entwürfe aus früheren Versionen (localStorage) werden beim Öffnen gelöscht.
   try { Object.keys(localStorage).forEach((k) => { if (k.indexOf('anmeldung-') === 0) localStorage.removeItem(k); }); } catch (e) { /* egal */ }
@@ -157,7 +164,7 @@
     const ges = {};
     f.schritte.forEach((st) => st.felder.forEach((fd) => { if (fd.gesundheit) ges[fd.key] = true; }));
     const ohne = {};
-    Object.keys(w).forEach((k) => { if (!ges[k]) ohne[k] = w[k]; });
+    Object.keys(w).forEach((k) => { if (!ges[grundKey(k)]) ohne[k] = w[k]; });
     try { sessionStorage.setItem(speicherSchluessel(f), JSON.stringify(ohne)); } catch (e) { /* privat-Modus */ }
   }
   function loescheEntwurf(f) { try { sessionStorage.removeItem(speicherSchluessel(f)); } catch (e) { /* egal */ } }
@@ -167,20 +174,47 @@
     if (!zustand.werte.__clientId) zustand.werte.__clientId = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now());
     if (!zustand.werte.__start) zustand.werte.__start = zustand.start; // Ausfüllzeit zählt ab dem ersten Öffnen, auch nach Neuladen
     zustand.start = zustand.werte.__start;
-    const anzahl = f.schritte.length + 1; // + Übersicht
+    const mitGeschwistern = f.key.indexOf('kind') === 0;
+    if (!mitGeschwistern || !Array.isArray(zustand.werte.__geschwister)) zustand.werte.__geschwister = [];
+    zustand.ergebnisse = {}; // schon gespeicherte Kinder, damit "Noch einmal senden" niemanden doppelt schickt
+    const geschwister = () => zustand.werte.__geschwister;
+    const kopie = (fd, id) => Object.assign({}, fd, { key: gKey(id, fd.key) });
+    // Eine Seite je Schritt. Bei Geschwistern bekommt jeder Schritt mit Angaben je Kind eine eigene Seite pro Kind.
+    // Die erste Seite ist die Ausnahme: dort stehen alle Kinder untereinander.
+    function seiten() {
+      const liste = [];
+      f.schritte.forEach((s, i) => {
+        liste.push({ s, i, kind: 0 });
+        if (i > 0 && jeKind(s.felder).length) geschwister().forEach((id) => liste.push({ s, i, kind: id }));
+      });
+      return liste;
+    }
+    function seitenFelder(p) {
+      if (p.kind) return jeKind(p.s.felder).map((fd) => kopie(fd, p.kind));
+      if (p.i === 0) return p.s.felder.concat(...geschwister().map((id) => jeKind(p.s.felder).map((fd) => kopie(fd, id))));
+      return p.s.felder;
+    }
+    function kindName(id) {
+      const v = zustand.werte[id ? gKey(id, 'vorname') : 'vorname'];
+      return v || (id ? (geschwister().indexOf(id) + 2) + '. Kind' : '1. Kind');
+    }
+    const anzahl = () => seiten().length + 1; // + Übersicht
 
     function fortschritt(i) {
       return el('div', null, [
-        el('div', { klasse: 'schritt-info', text: f.titel + ', Schritt ' + (i + 1) + ' von ' + anzahl }),
-        el('div', { klasse: 'fortschritt', 'aria-hidden': 'true' }, Array.from({ length: anzahl }, (_, k) => el('span', { klasse: k <= i ? 'fertig' : '' })))
+        el('div', { klasse: 'schritt-info', text: f.titel + ', Schritt ' + (i + 1) + ' von ' + anzahl() }),
+        el('div', { klasse: 'fortschritt', 'aria-hidden': 'true' }, Array.from({ length: anzahl() }, (_, k) => el('span', { klasse: k <= i ? 'fertig' : '' })))
       ]);
     }
 
     function zeigeSchritt() {
-      if (zustand.schritt >= f.schritte.length) return uebersicht();
-      const s = f.schritte[zustand.schritt];
+      const liste = seiten();
+      if (zustand.schritt >= liste.length) return uebersicht();
+      const p = liste[zustand.schritt];
+      const s = { titel: p.s.titel, felder: seitenFelder(p) };
       const form = el('form', { novalidate: true });
-      s.felder.forEach((fd) => form.appendChild(feld(fd, zustand.werte)));
+      if (p.i === 0 && mitGeschwistern) ersteSeite(form, p);
+      else s.felder.forEach((fd) => form.appendChild(feld(fd, zustand.werte)));
       const meldung = el('div', { klasse: 'meldung', hidden: true, role: 'alert' });
       form.appendChild(meldung);
       form.appendChild(el('div', { klasse: 'knopfreihe' }, [
@@ -195,7 +229,43 @@
         zustand.schritt++;
         zeigeSchritt();
       });
-      zeige([fortschritt(zustand.schritt), el('h1', { text: s.titel }), form]);
+      const fuer = geschwister().length && p.i > 0 && jeKind(p.s.felder).length ? el('p', { klasse: 'fuer-kind', text: 'Für ' + kindName(p.kind) }) : null;
+      zeige([fortschritt(zustand.schritt), el('h1', { text: s.titel }), fuer, form]);
+    }
+
+    // Erste Seite: das erste Kind, darunter die Geschwister und der Knopf, um ein weiteres Kind dazuzunehmen
+    function ersteSeite(form, p) {
+      p.s.felder.forEach((fd) => form.appendChild(feld(fd, zustand.werte)));
+      const alle = { felder: seitenFelder(p) };
+      geschwister().forEach((id, pos) => {
+        const box = el('fieldset', { klasse: 'geschwister' }, [el('legend', { text: (pos + 2) + '. Kind' })]);
+        jeKind(p.s.felder).forEach((fd) => box.appendChild(feld(kopie(fd, id), zustand.werte)));
+        if (zustand.ergebnisse[id]) box.appendChild(el('p', { klasse: 'grau', text: 'Dieses Kind ist schon angemeldet (Nummer ' + zustand.ergebnisse[id].nr + '). Änderungen bitte per Mail an uns.' }));
+        else box.appendChild(el('button', { klasse: 'knopf leer klein', type: 'button', text: 'Dieses Kind wieder entfernen', onclick: () => {
+          lies(form, alle);
+          Object.keys(zustand.werte).forEach((k) => { if (k.indexOf(gKey(id, '')) === 0) delete zustand.werte[k]; });
+          zustand.werte.__geschwister = geschwister().filter((x) => x !== id);
+          speichereEntwurf(f, zustand.werte);
+          zeigeSchritt();
+        } }));
+        form.appendChild(box);
+      });
+      if (geschwister().length < MAX_GESCHWISTER) {
+        form.appendChild(el('div', { klasse: 'feld geschwister-dazu' }, [
+          el('button', { klasse: 'knopf leer', type: 'button', text: 'Geschwisterkind hinzufügen', onclick: () => {
+            lies(form, alle);
+            const id = Math.max(0, ...geschwister(), zustand.werte.__letzteId || 0) + 1;
+            zustand.werte.__letzteId = id;
+            zustand.werte.__geschwister = geschwister().concat(id);
+            if (zustand.werte.nachname) zustand.werte[gKey(id, 'nachname')] = zustand.werte.nachname;
+            speichereEntwurf(f, zustand.werte);
+            zeigeSchritt();
+            const neu = app.querySelector('[name="' + gKey(id, 'vorname') + '"]');
+            if (neu) neu.focus();
+          } }),
+          el('span', { klasse: 'hilfe', text: 'Geschwister können Sie hier gleich mit anmelden. Adresse und Elternangaben füllen Sie dann nur einmal aus, jedes Kind bekommt eine eigene Anmeldenummer.' })
+        ]));
+      }
     }
 
     function lies(form, s) {
@@ -236,41 +306,80 @@
       return '';
     }
 
+    function uebersichtZeile(dl, fd, v) {
+      let t = Array.isArray(v) ? v.map((iso) => S.kurz(S.datumAus(iso), true)).join(', ') : v === true ? 'ja' : v === false ? 'nein' : v;
+      if (fd.typ === 'date' && v) t = S.kurz(S.datumAus(v)) + S.datumAus(v).getFullYear();
+      if (fd.typ === 'haken') t = v ? 'bestätigt' : 'nicht bestätigt';
+      dl.appendChild(el('dt', { text: fd.typ === 'haken' ? ({ erstversorgung: 'Erstversorgung', einwilligung_gesundheit: 'Einwilligung Gesundheit' }[fd.key] || 'Hinweise') : fd.label }));
+      dl.appendChild(el('dd', { text: t || '–' }));
+    }
+
     function uebersicht() {
-      const dl = el('dl', { klasse: 'uebersicht' });
-      f.schritte.forEach((s) => s.felder.forEach((fd) => {
-        const v = zustand.werte[fd.key];
-        let t = Array.isArray(v) ? v.map((iso) => S.kurz(S.datumAus(iso), true)).join(', ') : v === true ? 'ja' : v === false ? 'nein' : v;
-        if (fd.typ === 'date' && v) t = S.kurz(S.datumAus(v)) + S.datumAus(v).getFullYear();
-        if (fd.typ === 'haken') t = v ? 'bestätigt' : 'nicht bestätigt';
-        dl.appendChild(el('dt', { text: fd.typ === 'haken' ? ({ erstversorgung: 'Erstversorgung', einwilligung_gesundheit: 'Einwilligung Gesundheit' }[fd.key] || 'Hinweise') : fd.label }));
-        dl.appendChild(el('dd', { text: t || '–' }));
-      }));
+      const alleFelder = [].concat(...f.schritte.map((s) => s.felder));
+      let dl;
+      if (!geschwister().length) {
+        dl = el('dl', { klasse: 'uebersicht' });
+        alleFelder.forEach((fd) => uebersichtZeile(dl, fd, zustand.werte[fd.key]));
+      } else {
+        // Je Kind ein Block, danach was für alle gilt
+        dl = el('div', null, [0].concat(geschwister()).map((id) => {
+          const d = el('dl', { klasse: 'uebersicht' });
+          jeKind(alleFelder).forEach((fd) => uebersichtZeile(d, fd, zustand.werte[id ? gKey(id, fd.key) : fd.key]));
+          return el('section', { klasse: 'uebersicht-kind' }, [el('h2', { text: kindName(id) }), d]);
+        }));
+        const gem = el('dl', { klasse: 'uebersicht' });
+        alleFelder.filter((fd) => GEMEINSAM.indexOf(fd.key) >= 0).forEach((fd) => uebersichtZeile(gem, fd, zustand.werte[fd.key]));
+        dl.appendChild(el('section', { klasse: 'uebersicht-kind' }, [el('h2', { text: 'Für alle Kinder' }), gem]));
+      }
       const meldung = el('div', { klasse: 'meldung', hidden: true, role: 'alert' });
-      const sendeKnopf = el('button', { klasse: 'knopf gruen breit', type: 'button', text: 'Verbindlich anmelden' });
+      const sendeKnopf = el('button', { klasse: 'knopf gruen breit', type: 'button', text: geschwister().length ? 'Alle ' + (geschwister().length + 1) + ' Kinder verbindlich anmelden' : 'Verbindlich anmelden' });
       sendeKnopf.addEventListener('click', () => absenden(sendeKnopf, meldung));
-      zeige([fortschritt(f.schritte.length), el('h1', { text: 'Alles richtig?' }),
+      zeige([fortschritt(seiten().length), el('h1', { text: 'Alles richtig?' }),
         el('p', { text: f.anrede === 'du' ? 'Bitte schau noch einmal drüber. Mit „Zurück“ kannst du alles ändern.' : 'Bitte prüfen Sie Ihre Angaben. Mit „Zurück“ können Sie alles ändern.' }),
         dl, el('input', { klasse: 'honig', id: 'webseite', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true' }),
         meldung,
         el('div', { klasse: 'knopfreihe', style: 'margin-top:20px' }, [el('button', { klasse: 'knopf leer', type: 'button', text: 'Zurück', onclick: () => { zustand.schritt--; zeigeSchritt(); } }), sendeKnopf])]);
     }
 
+    // Werte für ein Kind: was für alle gilt, dazu die eigenen Angaben des Kindes
+    function werteFuer(id) {
+      const w = {};
+      Object.keys(zustand.werte).forEach((k) => { if (k.indexOf('__') < 0) w[k] = zustand.werte[k]; });
+      if (id) {
+        jeKind([].concat(...f.schritte.map((s) => s.felder))).forEach((fd) => {
+          const v = zustand.werte[gKey(id, fd.key)];
+          w[fd.key] = v === undefined ? (fd.typ === 'haken' ? false : fd.typ === 'tage' ? [] : '') : v;
+        });
+      }
+      return w;
+    }
+
     async function absenden(knopf, meldung) {
       knopf.disabled = true; knopf.textContent = 'Wird gesendet …'; meldung.hidden = true;
-      const werte = Object.assign({}, zustand.werte); delete werte.__clientId; delete werte.__start;
       const hp = (document.getElementById('webseite') || {}).value || '';
+      const kinder = [0].concat(geschwister());
+      let aktuell = null;
       try {
-        let r = await S.sende({ typ: 'anmeldung', pfad: PFAD, formular: f.key, werte, clientId: zustand.werte.__clientId, hp, dauer: Date.now() - zustand.start });
-        if (r.vorschau) r = vorschauErgebnis(f, werte);
-        if (!r.ok) throw Object.assign(new Error('abgelehnt'), { text: r.fehler });
-        r.name = r.name || [werte.vorname, werte.nachname].filter(Boolean).join(' ') || werte.name || 'Die Anmeldung';
-        r.aktion = r.aktion || aktion.name;
+        for (const id of kinder) {
+          if (zustand.ergebnisse[id]) continue;
+          aktuell = id;
+          const werte = werteFuer(id);
+          const clientId = zustand.werte.__clientId + (id ? '-' + id : '');
+          let r = await S.sende({ typ: 'anmeldung', pfad: PFAD, formular: f.key, werte, clientId, hp, dauer: Date.now() - zustand.start });
+          if (r.vorschau) r = vorschauErgebnis(f, werte, kinder.length > 1);
+          if (!r.ok) throw Object.assign(new Error('abgelehnt'), { text: r.fehler });
+          r.name = r.name || [werte.vorname, werte.nachname].filter(Boolean).join(' ') || werte.name || 'Die Anmeldung';
+          r.aktion = r.aktion || aktion.name;
+          zustand.ergebnisse[id] = r;
+        }
         loescheEntwurf(f);
-        danke(f, r);
+        if (kinder.length === 1) danke(f, zustand.ergebnisse[0]);
+        else dankeMehrere(f, kinder.map((id) => zustand.ergebnisse[id]));
       } catch (e) {
         meldung.hidden = false;
-        meldung.textContent = e.text || (f.anrede === 'du' ? 'Gerade keine Verbindung. Deine Angaben sind auf diesem Handy gespeichert. Bitte gleich noch einmal auf „Verbindlich anmelden“ tippen.' : 'Gerade keine Verbindung. Ihre Angaben sind auf diesem Handy gespeichert. Bitte gleich noch einmal auf „Verbindlich anmelden“ tippen.');
+        const fertig = kinder.filter((id) => zustand.ergebnisse[id]).map((id) => zustand.ergebnisse[id].name);
+        const vorher = fertig.length ? (fertig.join(' und ') + (fertig.length > 1 ? ' sind' : ' ist') + ' schon angemeldet. Für ' + kindName(aktuell) + ' hat es noch nicht geklappt. ') : '';
+        meldung.textContent = vorher + (e.text || (f.anrede === 'du' ? 'Gerade keine Verbindung. Deine Angaben sind auf diesem Handy gespeichert. Bitte gleich auf „Noch einmal senden“ tippen.' : (fertig.length ? 'Gerade keine Verbindung. Bitte gleich auf „Noch einmal senden“ tippen.' : 'Gerade keine Verbindung. Ihre Angaben sind auf diesem Handy gespeichert. Bitte gleich auf „Noch einmal senden“ tippen.')));
         knopf.disabled = false; knopf.textContent = 'Noch einmal senden';
       }
     }
@@ -373,6 +482,62 @@
     zeige(teile);
   }
 
+  // Danke-Seite, wenn mehrere Geschwister in einer Anmeldung kamen: jedes Kind mit Nummer, ein Betrag zusammen
+  function dankeMehrere(f, liste) {
+    const teile = [];
+    if (liste.some((r) => r.vorschau)) teile.push(el('div', { klasse: 'meldung gut', text: 'Vorschau: Diese Anmeldungen wurden nicht gespeichert.' }));
+    teile.push(el('h1', { text: 'Danke, die Anmeldungen sind da.' }));
+    // Spätere Antworten senken den Beitrag der zuerst angemeldeten Geschwister, das wird hier gleich mit eingerechnet
+    const betrag = {};
+    liste.forEach((r) => { if (!r.schonAngemeldet && !r.warteliste && r.betrag) betrag[r.name] = Number(r.betrag); });
+    const andere = [];
+    const angepasst = {};
+    liste.forEach((r) => (r.geschwisterAngepasst || []).forEach((g) => { if (g.name in betrag) { betrag[g.name] = Number(g.betrag); angepasst[g.name] = true; } else andere.push(g); }));
+    // Kam eine Antwort doppelt (Verbindung weg, dann noch einmal gesendet), fehlt dort der Hinweis auf die gesenkten Beiträge.
+    // Hat ein Kind den Rabatt, gilt er nach der Regel auch für die vorher angemeldeten Geschwister.
+    const nachlass = Number((aktion.preise || {}).geschwisterrabatt) || 0;
+    if (nachlass && liste.some((r) => r.rabatt && !r.warteliste && !r.schonAngemeldet)) {
+      liste.forEach((r) => { if (r.name in betrag && !r.rabatt && !angepasst[r.name]) betrag[r.name] = Math.max(0, betrag[r.name] - nachlass); });
+    }
+    teile.push(el('ul', { klasse: 'kinderliste' }, liste.map((r) => el('li', null, [el('b', { text: r.name }), el('span', { text:
+      r.schonAngemeldet ? 'war bereits angemeldet (Anmeldenummer ' + r.nr + '), keine zweite Anmeldung.'
+        : r.warteliste ? 'steht auf der Warteliste (Nummer ' + r.nr + '). Für ' + r.name.split(' ')[0] + ' bitte noch nichts bezahlen.'
+          : 'angemeldet, Anmeldenummer ' + r.nr + (r.name in betrag ? ', ' + betrag[r.name] + ' €' : '') + '.' })]))));
+    const zahlen = Object.keys(betrag);
+    const summe = zahlen.reduce((x, n) => x + betrag[n], 0);
+    if (summe) {
+      const mitRabatt = liste.some((r) => r.rabatt);
+      const u = (liste.find((r) => r.ueberweisung) || {}).ueberweisung;
+      const zweck = zahlen.join(', ').slice(0, 140);
+      const zahl = el('div', { klasse: 'karte hell', style: 'margin:18px 0' }, [
+        el('div', { klasse: 'grau', text: 'Beitrag zusammen' + (mitRabatt ? ' mit Geschwisterrabatt' : '') }),
+        el('div', { klasse: 'betrag', text: summe + ' €' }),
+        ...andere.map((g) => el('p', { text: 'Der Beitrag für ' + g.name + ' sinkt dadurch ebenfalls auf ' + g.betrag + ' €. Falls schon mehr bezahlt wurde, verrechnen wir das.' })),
+        el('p', { text: u ? 'Bitte bar in der Gruppenstunde oder bei den Stammesvorsitzenden bezahlen oder überweisen. Eine Überweisung für alle Kinder zusammen reicht.' : 'Bitte bar in der Gruppenstunde oder bei den Stammesvorsitzenden bezahlen.' })
+      ]);
+      if (u) {
+        zahl.appendChild(el('dl', { klasse: 'uebersicht' }, [
+          el('dt', { text: 'Empfänger' }), el('dd', { text: u.empfaenger }),
+          el('dt', { text: 'IBAN' }), el('dd', { text: u.iban.replace(/(.{4})/g, '$1 ').trim() }),
+          el('dt', { text: 'Verwendungszweck' }), el('dd', { text: zweck })
+        ]));
+        const qr = girocode(u, summe, zweck);
+        if (qr) zahl.appendChild(el('div', { klasse: 'qr', style: 'margin-top:14px' }, [qr, el('p', { klasse: 'grau klein', text: 'Mit der Banking-App scannen, dann ist alles ausgefüllt.' })]));
+      }
+      teile.push(zahl);
+    }
+    teile.push(el('p', { text: 'Für jedes Kind kommt gleich eine eigene Bestätigung per Mail. Falls nicht, schauen Sie bitte auch im Spam-Ordner nach.' }));
+    teile.push(kontaktZeile());
+    const eltern = (liste.find((r) => r.eltern) || {}).eltern;
+    const knoepfe = [];
+    if (eltern) knoepfe.push(el('button', { klasse: 'knopf', type: 'button', text: 'Noch ein Geschwisterkind anmelden', onclick: () => assistent(f, Object.assign({}, eltern)) }));
+    knoepfe.push(el('a', { klasse: 'knopf leer', href: S.BASIS, text: 'Zur Startseite' }));
+    teile.push(el('div', { klasse: 'knopfreihe' }, knoepfe));
+    const pl = packlisteBlock();
+    if (pl) teile.push(el('details', { klasse: 'mehr', style: 'margin-top:20px' }, [el('summary', { text: 'Packliste ansehen' }), pl]));
+    zeige(teile);
+  }
+
   // GiroCode (EPC-QR) für Banking-Apps
   function girocode(u, betrag, zweck) {
     if (!window.qrcode || !u.iban) return null;
@@ -395,13 +560,15 @@
   }
 
   // Vorschau ohne Tabelle: Ergebnis so rechnen, wie es die Tabelle täte
-  function vorschauErgebnis(f, w) {
+  function vorschauErgebnis(f, w, mehrereKinder) {
     const p = aktion.preise || {};
     let betrag;
     if (f.key === 'leiter' || f.key === 'erwachsene') betrag = (p.leiter || 0) + (w.tage || []).filter((iso) => (aktion.tage || []).some((t) => t.iso === iso && t.vorlager)).length * (p.vorlagertag || 0);
     else betrag = w.mitglied === 'Gast' ? p.gast : p.mitglied;
+    const rabatt = !!(mehrereKinder && p.geschwisterrabatt && betrag);
+    if (rabatt) betrag = Math.max(0, betrag - p.geschwisterrabatt);
     const name = [w.vorname, w.nachname].filter(Boolean).join(' ') || w.name;
-    return { ok: true, vorschau: true, nr: PFAD.slice(0, 2).toUpperCase() + '-000', name, aktion: aktion.name, betrag, verwendungszweck: name,
+    return { ok: true, vorschau: true, nr: PFAD.slice(0, 2).toUpperCase() + '-000', name, aktion: aktion.name, betrag, rabatt, verwendungszweck: name,
       ueberweisung: { empfaenger: 'Beispiel, echte Kontodaten kommen aus der Tabelle', iban: 'DE00000000000000000000', bic: '' },
       eltern: w.eltern_name ? { eltern_name: w.eltern_name, eltern_telefon: w.eltern_telefon, eltern_telefon2: w.eltern_telefon2 || '', eltern_email: w.eltern_email, strasse: w.strasse || '', plz_ort: w.plz_ort || '' } : null };
   }

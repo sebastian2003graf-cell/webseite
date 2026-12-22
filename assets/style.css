@@ -40,7 +40,7 @@ p { margin: 0 0 1em; }
 .kopf { border-bottom: 1px solid var(--linie); background: #fff; }
 .kopf .huelle { display: flex; align-items: center; gap: 12px; min-height: 76px; flex-wrap: wrap; }
 .marke { display: flex; align-items: center; gap: 12px; text-decoration: none; flex: 1; min-width: 0; }
-.marke img { width: 52px; height: 52px; object-fit: contain; }
+.marke img { width: auto; height: 52px; flex: none; }
 .marke b { display: block; font-size: 1.05rem; line-height: 1.2; }
 .marke small { display: block; color: var(--grau); font-size: .8rem; }
 .menueknopf { display: none; width: 48px; height: 48px; border: 1px solid #cfd5df; border-radius: 10px; background: #fff; color: var(--tinte); cursor: pointer; align-items: center; justify-content: center; }
@@ -145,3 +145,18 @@ details.mehr summary { cursor: pointer; font-weight: 700; min-height: 32px; }
   .kopf, .fuss, .hinweisband, .knopf, .menue { display: none !important; }
   body { font-size: 12pt; }
 }
+/* Geschwister in einer Anmeldung */
+fieldset.geschwister { border: 1.5px solid #c3cad6; border-radius: 12px; padding: 6px 16px 16px; margin: 0 0 20px; }
+fieldset.geschwister legend { font-weight: 800; padding: 0 6px; }
+fieldset.geschwister .feld:last-of-type { margin-bottom: 14px; }
+.knopf.klein { min-height: 40px; padding: 6px 14px; font-size: .92rem; }
+.geschwister-dazu .knopf { width: 100%; }
+.geschwister-dazu .hilfe { margin: 8px 0 0; }
+.fuer-kind { font-weight: 700; color: var(--grau); margin: -6px 0 16px; }
+.uebersicht-kind { border-top: 1px solid var(--linie); padding-top: 10px; margin-top: 14px; }
+.uebersicht-kind h2 { font-size: 1.15rem; margin: 0; }
+.kinderliste { list-style: none; padding: 0; margin: 12px 0; }
+.kinderliste li { padding: 10px 0; border-top: 1px solid var(--linie); }
+.kinderliste li b { display: block; }
+/* Mit Logo: Untertitel steht schon im Logo, auf schmalen Handys weglassen */
+@media (max-width: 520px) { .marke img ~ span small { display: none; } .marke img { height: 46px; } }

@@ -2,7 +2,7 @@
 body.app { font-size: 17px; background: var(--hell); }
 .appleiste { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--linie); }
 .appleiste .huelle { display: flex; align-items: center; gap: 10px; min-height: 56px; }
-.appleiste img { width: 36px; height: 36px; object-fit: contain; }
+.appleiste img { width: auto; height: 36px; flex: none; }
 .appleiste .titel { font-weight: 800; flex: 1; }
 .netz { font-size: .82rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #e8ecf3; color: var(--tinte); text-align: center; }
 .netz.gruen { background: #e2f3e5; color: #1f5f2a; }
@@ -145,3 +145,14 @@ fieldset.tage { border: 1px solid var(--linie); border-radius: 10px; margin: 0 0
 .vorschlagliste .vorschlag:hover, .vorschlagliste .vorschlag[aria-selected="true"] { background: #e8f0fa; }
 .namenwahl small:empty { display: none; }
 .kombi .feld { margin-bottom: 0; }
+
+/* Wer macht Wache / LVD: Haken je Leiter */
+.haken-liste { display: grid; grid-template-columns: 1fr; column-gap: 18px; }
+@media (min-width: 560px) { .haken-liste { grid-template-columns: 1fr 1fr; } }
+.auswahl-leute summary { font-weight: 600; }
+
+/* Getränke und Preise */
+.getraenk-zeile { display: grid; grid-template-columns: 1fr 7em auto; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--linie); }
+.getraenk-zeile label { font-weight: 500; }
+.getraenk-zeile .feld { min-height: 40px; padding: 6px 8px; }
+.getraenk-zeile .feld::placeholder { color: #b3261e; }

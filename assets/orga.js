@@ -120,6 +120,13 @@
     }, klasse);
     return b;
   }
+  // Textfeld, das sein Getipptes über ein Neuzeichnen rettet (id muss fest sein). Nach dem Speichern vergessen().
+  function merke(inp) {
+    if (E[inp.id] !== undefined) inp.value = E[inp.id];
+    inp.addEventListener('input', () => { E[inp.id] = inp.value; });
+    return inp;
+  }
+  const vergessen = (inp) => { delete E[inp.id]; };
   function liste(namen, id) { return h('datalist', { id: id }, namen.map((n) => h('option', { value: n }))); }
   function hinweis(text, art) { return h('p', { klasse: 'meldung ' + (art || ''), role: art === 'fehler' ? 'alert' : null, text: text }); }
   let toastTimer = null;
@@ -513,8 +520,8 @@
       el.append(h('section', { klasse: 'karte gruppe' }, [
         h('h3', { text: (g || 'Noch ohne ' + nach) + ' (' + leute.length + ')' }),
         h('div', {}, leute.map((t) => {
-          const inp = h('input', { klasse: 'feld klein', value: t[schluessel] || '', list: 'zg_liste', 'aria-label': nach + ' für ' + t.name, id: 'zg_' + schluessel + '_' + t.nr });
-          inp.addEventListener('change', () => { if (inp.value.trim() !== (t[schluessel] || '')) vorgang('tn.setze', { nr: t.nr, cid: t.cid, feld: nach, wert: inp.value.trim() }); });
+          const inp = merke(h('input', { klasse: 'feld klein', value: t[schluessel] || '', list: 'zg_liste', 'aria-label': nach + ' für ' + t.name, id: 'zg_' + schluessel + '_' + t.nr }));
+          inp.addEventListener('change', () => { vergessen(inp); if (inp.value.trim() !== (t[schluessel] || '')) vorgang('tn.setze', { nr: t.nr, cid: t.cid, feld: nach, wert: inp.value.trim() }, true); });
           return h('div', { klasse: 'zgzeile' }, [h('span', {}, [t.name, h('small', { text: t.kind ? ' ' + (t.alter || '') + (t.stufe ? ' · ' + t.stufe : '') : ' Leiter' })]), inp]);
         }))
       ]));
@@ -536,17 +543,50 @@
   }
   function zeltVon(a, name) { const t = (a.teilnehmer || []).find((x) => x.name.toLowerCase() === String(name).toLowerCase()); return t && t.zelt ? t.zelt : ''; }
 
+  // Wache und LVD machen alle angemeldeten Leiter. Wer nicht mitmacht (z. B. Küchenteam), wird abgehakt;
+  // das steht dann im Blatt Personen ohne "ja". Abgesagte, Warteliste und nicht Angemeldete kommen nicht dran.
+  function leute(a) {
+    const m = new Map();
+    (a.personen || []).forEach((p) => m.set(p.name.toLowerCase(), { name: p.name, geld: !!p.geld, wache: !!p.wache, lvd: !!p.lvd, inListe: true, leiter: false }));
+    (a.teilnehmer || []).filter((t) => !t.kind && t.status === 'angemeldet').forEach((t) => {
+      const k = t.name.toLowerCase();
+      if (m.has(k)) m.get(k).leiter = true;
+      else m.set(k, { name: t.name, geld: false, wache: true, lvd: true, inListe: false, leiter: true });
+    });
+    return Array.from(m.values()).sort((x, y) => x.name.localeCompare(y.name, 'de'));
+  }
+  function kandidaten(a) { return leute(a).filter((p) => p.leiter); }
+  const hakenId = (f, name) => 'hk_' + f + '_' + Array.from(name.toLowerCase()).map((c) => c.charCodeAt(0).toString(36)).join('');
+  function personSetzen(p, f, wert) {
+    if (p.inListe) vorgang('person.setze', { name: p.name, feld: f, wert: wert });
+    else vorgang('person.neu', { name: p.name, geld: f === 'geld' ? wert : false, wache: f === 'wache' ? wert : true, lvd: f === 'lvd' ? wert : true });
+  }
+  // Auswahl vor dem Auslosen: alle Kandidaten mit Haken, abhaken wer nicht mitmacht
+  function werMachtMit(a, f, titel, offen) {
+    const alle = kandidaten(a), dabei = alle.filter((p) => p[f]).length, merk = 'auswahl_' + f;
+    if (E[merk] === undefined) E[merk] = !!offen;
+    return h('details', { klasse: 'karte auswahl-leute', open: E[merk] || null, ontoggle: (e) => { E[merk] = e.target.open; } }, [
+      h('summary', { text: titel + ' (' + dabei + ' von ' + alle.length + ')' }),
+      h('p', { klasse: 'klein', text: 'Alle angemeldeten Leiter sind dabei. Wer nicht mitmacht, zum Beispiel das Küchenteam, hier abhaken.' }),
+      alle.length ? h('div', { klasse: 'haken-liste' }, alle.map((p) => h('label', { klasse: 'todo' }, [
+        h('input', { type: 'checkbox', id: hakenId(f, p.name), checked: p[f], 'aria-label': titel + ': ' + p.name, onchange: (e) => personSetzen(p, f, e.target.checked) }),
+        h('span', { text: p.name })
+      ]))) : h('p', { klasse: 'nichts', text: 'Noch keine Leiter angemeldet.' })
+    ]);
+  }
+
   function wache(a, el) {
     const schichten = a.einstellungen.schichten, pro = a.einstellungen.wachePersonen;
-    const leute = (a.personen || []).filter((p) => p.wache).map((p) => p.name);
+    const leute = kandidaten(a).filter((p) => p.wache).map((p) => p.name);
     const plan = {};
     (a.wache || []).forEach((w) => { plan[w.datum + '|' + w.schicht] = w.personen; });
-    el.append(h('p', { klasse: 'klein', text: pro + ' Personen je Schicht. Ausgelost wird unter allen, die bei "Mehr, Personen" für Wache markiert sind. Wer schon oft dran war, kommt seltener. Leiter mit angemeldeten Tagen werden nur an diesen Tagen eingeteilt.' }));
+    el.append(h('p', { klasse: 'klein', text: pro + ' Personen je Schicht. Ausgelost wird unter allen angemeldeten Leitern, die unten angehakt sind. Wer schon oft dran war, kommt seltener. Leiter werden nur an den Tagen eingeteilt, an denen sie da sind.' }));
+    el.append(werMachtMit(a, 'wache', 'Wer macht Wache?', !(a.wache || []).some((w) => w.personen.length)));
     el.append(h('div', { klasse: 'knopfreihe' }, [
       knopf('Leere Schichten auslosen', () => {
         const neu = R.wacheAuslosen({ naechte: naechte(a), schichten, personen: leute, proSchicht: pro, wache: a.wache, da: daFunktion(a) });
         neu.forEach((w) => warte.push({ id: neueId(), zeit: jetztIso(), art: 'wa.setze', datum: w.datum, schicht: w.schicht, personen: w.personen }));
-        schreib(SP.warte, warte); toast(neu.length ? neu.length + ' Schichten ausgelost' : 'Alle Schichten sind schon besetzt'); zeichne(); senden();
+        schreib(SP.warte, warte); toast(neu.length ? neu.length + ' Schichten ausgelost' : !leute.length ? 'Niemand für Wache angehakt' : 'Keine Schicht mehr frei, die jemand übernehmen kann'); zeichne(); senden();
       }),
       knopf('Wachplan drucken', () => drucke('Wachplan', druckWache(a)), 'leer'),
       sicherKnopf('Plan leeren', () => {
@@ -554,15 +594,15 @@
         schreib(SP.warte, warte); zeichne(); senden();
       }, 'leer')
     ]));
-    if (!leute.length) el.append(hinweis('Noch niemand für Wache markiert (Mehr, Personen).', 'fehler'));
+    if (!leute.length) el.append(hinweis('Noch niemand für Wache angehakt.', 'fehler'));
     el.append(liste(leute, 'wa_leute'));
     naechte(a).forEach((iso) => {
       el.append(h('section', { klasse: 'karte nacht' }, [
         h('h3', { text: 'Nacht ' + tagText(iso) + ' auf ' + tagText(naechsterTag(iso)) }),
         h('div', {}, schichten.map((s) => {
           const wer = plan[iso + '|' + s] || [];
-          const inp = h('input', { klasse: 'feld', id: 'wa_' + iso + '_' + s.replace(/\W/g, ''), value: wer.join(', '), 'aria-label': 'Wache ' + s, placeholder: 'Namen mit Komma' });
-          inp.addEventListener('change', () => vorgang('wa.setze', { datum: iso, schicht: s, personen: inp.value.split(',').map((x) => x.trim()).filter(Boolean) }));
+          const inp = merke(h('input', { klasse: 'feld', id: 'wa_' + iso + '_' + s.replace(/\W/g, ''), value: wer.join(', '), 'aria-label': 'Wache ' + s, placeholder: 'Namen mit Komma' }));
+          inp.addEventListener('change', () => { vergessen(inp); vorgang('wa.setze', { datum: iso, schicht: s, personen: inp.value.split(',').map((x) => x.trim()).filter(Boolean) }, true); });
           return h('label', { klasse: 'schicht' }, [h('span', { text: s }), inp]);
         }))
       ]));
@@ -584,23 +624,24 @@
   }
 
   function lvd(a, el) {
-    const leute = (a.personen || []).filter((p) => p.lvd).map((p) => p.name);
+    const leute = kandidaten(a).filter((p) => p.lvd).map((p) => p.name);
     const plan = {};
     (a.lvd || []).forEach((l) => { plan[l.datum] = l.person; });
-    el.append(h('p', { klasse: 'klein', text: 'Lager vom Dienst: eine Person je Tag, nie zwei Tage hintereinander. Ausgelost wird unter allen, die bei "Mehr, Personen" für LVD markiert sind.' }));
+    el.append(h('p', { klasse: 'klein', text: 'Lager vom Dienst: eine Person je Tag, nie zwei Tage hintereinander. Ausgelost wird unter allen angemeldeten Leitern, die unten angehakt sind.' }));
+    el.append(werMachtMit(a, 'lvd', 'Wer macht LVD?', !(a.lvd || []).some((l) => l.person)));
     el.append(h('div', { klasse: 'knopfreihe' }, [
       knopf('Leere Tage auslosen', () => {
         const neu = R.lvdAuslosen({ tage: lagerTage(a), personen: leute, lvd: a.lvd, da: daFunktion(a) });
         neu.forEach((l) => warte.push({ id: neueId(), zeit: jetztIso(), art: 'lvd.setze', datum: l.datum, person: l.person }));
-        schreib(SP.warte, warte); toast(neu.length ? neu.length + ' Tage ausgelost' : 'Alle Tage sind schon besetzt'); zeichne(); senden();
+        schreib(SP.warte, warte); toast(neu.length ? neu.length + ' Tage ausgelost' : !leute.length ? 'Niemand für LVD angehakt' : 'Kein Tag mehr frei, den jemand übernehmen kann'); zeichne(); senden();
       }),
       knopf('LVD-Blatt drucken', () => drucke('Lager vom Dienst', druckLvd(a)), 'leer')
     ]));
-    if (!leute.length) el.append(hinweis('Noch niemand für LVD markiert (Mehr, Personen).', 'fehler'));
+    if (!leute.length) el.append(hinweis('Noch niemand für LVD angehakt.', 'fehler'));
     el.append(liste(leute, 'lvd_leute'));
     el.append(h('section', { klasse: 'karte' }, lagerTage(a).map((iso) => {
-      const inp = h('input', { klasse: 'feld', id: 'lvd_' + iso, value: plan[iso] || '', list: 'lvd_leute', 'aria-label': 'LVD ' + tagText(iso) });
-      inp.addEventListener('change', () => vorgang('lvd.setze', { datum: iso, person: inp.value.trim() }));
+      const inp = merke(h('input', { klasse: 'feld', id: 'lvd_' + iso, value: plan[iso] || '', list: 'lvd_leute', 'aria-label': 'LVD ' + tagText(iso) }));
+      inp.addEventListener('change', () => { vergessen(inp); vorgang('lvd.setze', { datum: iso, person: inp.value.trim() }, true); });
       return h('label', { klasse: 'schicht' }, [h('span', { text: tagText(iso) }), inp]);
     })));
     el.append(zaehlTabelle('Wer wie oft LVD hat', R.zaehleLvd(a.lvd), leute));
@@ -642,7 +683,7 @@
     const f = E.td_filter || '';
     el.append(h('div', { klasse: 'suchzeile' }, [h('h3', { text: 'Offen (' + offen.length + ')' }), filterWer]));
     el.append(h('div', { klasse: 'karte' }, offen.filter((t) => !f || t.wer === f || !t.wer).map(zeile).concat(offen.length ? [] : [h('p', { klasse: 'nichts', text: 'Nichts offen.' })])));
-    if (fertig.length) el.append(h('details', { klasse: 'karte' }, [h('summary', { text: 'Erledigt (' + fertig.length + ')' })].concat(fertig.map(zeile))));
+    if (fertig.length) el.append(h('details', { klasse: 'karte', open: E.td_fertig_offen || null, ontoggle: (e) => { E.td_fertig_offen = e.target.open; } }, [h('summary', { text: 'Erledigt (' + fertig.length + ')' })].concat(fertig.map(zeile))));
   }
 
   // ---------------------------------------------------------------------------
@@ -813,11 +854,12 @@
           h('td', {}, g.nachkaufen ? h('b', { text: 'nachkaufen' }) : '')
         ])))
       ])),
-      h('p', { klasse: 'klein', text: 'Bestand und Verbrauch in Kisten aus Lieferungen und den Zählungen am Morgen. "Nachkaufen" heißt: reicht weniger als zwei Tage.' })
+      h('p', { klasse: 'klein', text: 'Bestand und Verbrauch in Kisten aus Lieferungen und den Zählungen am Morgen. "Nachkaufen" heißt: reicht weniger als zwei Tage.' }),
+      schreiben && bk.getraenke.some((g) => !g.preis) ? hinweis((bk.getraenke.filter((g) => !g.preis).length === 1 ? 'Bei 1 Getränk' : 'Bei ' + bk.getraenke.filter((g) => !g.preis).length + ' Getränken') + ' fehlt noch der Preis je Kiste. Unten bei "Getränke und Preise" eintragen.') : null
     ]));
 
     if (schreiben) {
-      el.append(h('details', { klasse: 'karte' }, [
+      el.append(h('details', { klasse: 'karte', open: E.bk_lief_offen || null, ontoggle: (e) => { E.bk_lief_offen = e.target.open; } }, [
         h('summary', { text: 'Lieferung oder Einkauf eintragen' }),
         h('div', { klasse: 'raster2' }, [beschriftet('Getränk', auswahl('bk_lief_g', bk.getraenke.map((g) => g.name))), beschriftet('Kisten', feld('bk_lief_k', { type: 'text', inputmode: 'decimal' }))]),
         knopf('Lieferung speichern', () => {
@@ -831,24 +873,41 @@
           const bb = zahl(E.bk_aus_b), t = (E.bk_aus_t || '').trim();
           if (!bb || !t) { toast('Betrag und wofür eintragen'); return; }
           vorgang('bk.ausgabe', { betrag: bb, text: t, beleg: (E.bk_aus_n || '').trim() }, true); ['bk_aus_b', 'bk_aus_t', 'bk_aus_n'].forEach((k) => delete E[k]); toast('Ausgabe gespeichert'); zeichne();
-        }),
-        h('h3', { text: 'Preise je Kiste (Einkauf)' }),
-        h('div', { klasse: 'raster2' }, bk.getraenke.map((g) => {
-          const inp = h('input', { klasse: 'feld', inputmode: 'decimal', value: String(g.preis).replace('.', ','), 'aria-label': 'Preis ' + g.name, id: 'bk_preis_' + g.name.replace(/\W/g, '_') });
-          inp.addEventListener('change', () => { const p = zahl(inp.value); if (p !== null) vorgang('bk.getraenk', { name: g.name, preis: p }); });
-          return beschriftet(g.name, inp);
+        })
+      ]));
+      el.append(h('details', { klasse: 'karte', open: E.bk_gl_offen || null, ontoggle: (e) => { E.bk_gl_offen = e.target.open; } }, [
+        h('summary', { text: 'Getränke und Preise' }),
+        h('p', { klasse: 'klein', text: 'Preis je Kiste im Einkauf, so wie er auf der Rechnung steht. Was ihr nicht bestellt, entfernen. Ein entferntes Getränk kommt wieder, wenn ihr es unten mit gleichem Namen neu anlegt, der Preis darf dabei leer bleiben.' }),
+        h('div', { klasse: 'getraenkeliste' }, bk.getraenke.map((g) => {
+          const id = hakenId('preis', g.name);
+          const inp = h('input', { klasse: 'feld', inputmode: 'decimal', value: E[id] !== undefined ? E[id] : (g.preis ? g.preis.toFixed(2).replace('.', ',') : ''), placeholder: 'fehlt', 'aria-label': 'Preis ' + g.name, id: id });
+          inp.addEventListener('input', () => { E[id] = inp.value; });
+          inp.addEventListener('change', () => {
+            if (inp.value.trim() === '') { delete E[id]; return; }
+            const p = zahl(inp.value);
+            if (p === null || p < 0) { toast('Preis als Zahl eintragen, zum Beispiel 14,50'); return; }
+            delete E[id]; vorgang('bk.getraenk', { name: g.name, preis: p }, true); g.preis = p; inp.value = p.toFixed(2).replace('.', ','); toast(g.name + ': ' + euro(p) + ' je Kiste');
+          });
+          let sicher = null;
+          const weg = h('button', { type: 'button', klasse: 'knopf leer klein', text: 'entfernen', 'aria-label': g.name + ' entfernen' });
+          weg.addEventListener('click', () => {
+            if (!sicher) { weg.textContent = 'Wirklich?'; sicher = setTimeout(() => { sicher = null; weg.textContent = 'entfernen'; }, 3000); return; }
+            clearTimeout(sicher); vorgang('bk.getraenkWeg', { name: g.name }); toast(g.name + ' entfernt');
+          });
+          return h('div', { klasse: 'getraenk-zeile' }, [h('label', { for: id, text: g.name }), inp, weg]);
         })),
-        h('div', { klasse: 'raster2' }, [beschriftet('Neues Getränk', feld('bk_neu_n')), beschriftet('Preis je Kiste (€)', feld('bk_neu_p', { inputmode: 'decimal' }))]),
+        h('div', { klasse: 'raster2' }, [beschriftet('Neues Getränk', feld('bk_neu_n')), beschriftet('Preis je Kiste (€)', feld('bk_neu_p', { inputmode: 'decimal', placeholder: 'kann leer bleiben' }))]),
         knopf('Getränk hinzufügen', () => {
-          const n = (E.bk_neu_n || '').trim(), p = zahl(E.bk_neu_p);
-          if (!n || p === null) { toast('Name und Preis eintragen'); return; }
-          vorgang('bk.getraenk', { name: n, preis: p }, true); delete E.bk_neu_n; delete E.bk_neu_p; zeichne();
+          const n = (E.bk_neu_n || '').trim(), leer = !(E.bk_neu_p || '').trim(), p = leer ? '' : zahl(E.bk_neu_p);
+          if (!n) { toast('Namen eintragen'); return; }
+          if (p === null || p < 0) { toast('Preis als Zahl eintragen oder leer lassen'); return; }
+          vorgang('bk.getraenk', { name: n, preis: p }, true); delete E.bk_neu_n; delete E.bk_neu_p; toast(n + ' ist in der Liste'); zeichne();
         }, 'leer')
       ]));
     }
 
     // Kinderkasse
-    el.append(h('details', { klasse: 'karte' }, [
+    el.append(h('details', { klasse: 'karte', open: E.bk_kk_offen || null, ontoggle: (e) => { E.bk_kk_offen = e.target.open; } }, [
       h('summary', { text: 'Kinderkasse' }),
       h('p', { klasse: 'klein', text: 'Die Kinder kaufen mit ihrem Taschengeld. Alle paar Tage die Kinderkasse zählen und das Geld in die Bierkasse geben.' }),
       schreiben ? h('div', { klasse: 'raster2' }, [beschriftet('Gezählt (€)', feld('bk_kk', { type: 'text', inputmode: 'decimal' })), h('div', { klasse: 'zeile ende' }, knopf('Geleert, in die Bierkasse', () => {
@@ -858,18 +917,20 @@
       }))]) : null,
       knopf('Preisliste drucken', () => drucke('Preisliste Kinderkasse', [h('table', { klasse: 'tabelle gross' }, h('tbody', {}, bk.kinderpreise.map((p) => h('tr', {}, [h('td', { text: p.artikel }), h('td', { text: euro(p.preis) })]))))], { ohneKopf: true }), 'leer klein'),
       h('div', { klasse: 'raster2' }, bk.kinderpreise.map((p) => {
-        const inp = h('input', { klasse: 'feld', inputmode: 'decimal', value: String(p.preis).replace('.', ','), 'aria-label': 'Preis ' + p.artikel, disabled: schreiben ? null : true, id: 'bk_kp_' + p.artikel.replace(/\W/g, '_') });
-        inp.addEventListener('change', () => { const v = zahl(inp.value); if (v !== null) vorgang('bk.kinderpreis', { artikel: p.artikel, preis: v }); });
+        const id = hakenId('kp', p.artikel);
+        const inp = h('input', { klasse: 'feld', inputmode: 'decimal', value: E[id] !== undefined ? E[id] : Number(p.preis).toFixed(2).replace('.', ','), 'aria-label': 'Preis ' + p.artikel, disabled: schreiben ? null : true, id: id });
+        inp.addEventListener('input', () => { E[id] = inp.value; });
+        inp.addEventListener('change', () => { const v = zahl(inp.value); if (v === null || v < 0) { toast('Preis als Zahl eintragen'); return; } delete E[id]; vorgang('bk.kinderpreis', { artikel: p.artikel, preis: v }, true); p.preis = v; inp.value = v.toFixed(2).replace('.', ','); });
         return beschriftet(p.artikel, inp);
       }))
     ]));
 
     // Einzahlungen je Person und Buchungen
     const ez = Object.keys(b.eingezahlt).sort((x, y) => x.localeCompare(y, 'de'));
-    el.append(h('details', { klasse: 'karte' }, [h('summary', { text: 'Einzahlungen je Person (' + ez.length + ')' }),
+    el.append(h('details', { klasse: 'karte', open: E.bk_ez_offen || null, ontoggle: (e) => { E.bk_ez_offen = e.target.open; } }, [h('summary', { text: 'Einzahlungen je Person (' + ez.length + ')' }),
       h('table', { klasse: 'tabelle' }, h('tbody', {}, ez.map((n) => h('tr', {}, [h('td', { text: n }), h('td', { text: euro(b.eingezahlt[n]) })]))))]));
     const buch = (bk.buchungen || []).slice().sort((x, y) => String(y.zeit).localeCompare(String(x.zeit))).slice(0, 60);
-    el.append(h('details', { klasse: 'karte' }, [h('summary', { text: 'Letzte Buchungen' })].concat(buch.map((x) => h('div', { klasse: 'buchung' + (x.art === 'storniert' ? ' storniert' : '') }, [
+    el.append(h('details', { klasse: 'karte', open: E.bk_lb_offen || null, ontoggle: (e) => { E.bk_lb_offen = e.target.open; } }, [h('summary', { text: 'Letzte Buchungen' })].concat(buch.map((x) => h('div', { klasse: 'buchung' + (x.art === 'storniert' ? ' storniert' : '') }, [
       h('span', {}, [h('small', { text: tagText(x.zeit) + ' ' + String(x.zeit).slice(11, 16) + ' · ' + x.art }), ' ' + [x.name, x.getraenk ? x.getraenk + ' ' + String(x.kisten).replace('.', ',') + ' Kisten' : '', x.notiz, x.bei ? 'bei ' + x.bei : ''].filter(Boolean).join(', ')]),
       h('b', { text: x.betrag ? euro(x.betrag) : '' }),
       schreiben && x.art !== 'storniert' && !x.wartet ? sicherKnopf('Storno', () => vorgang('bk.storno', { bid: x.id }), 'klein leer') : null
@@ -925,7 +986,7 @@
           zeichne();
         }, 'gruen breit')
       ]));
-      el.append(h('details', { klasse: 'karte' }, [
+      el.append(h('details', { klasse: 'karte', open: E.ku_geld_offen || null, ontoggle: (e) => { E.ku_geld_offen = e.target.open; } }, [
         h('summary', { text: 'Geld bekommen oder zurückgegeben' }),
         h('div', { klasse: 'raster2' }, [beschriftet('Was', auswahl('ku_art', [['Vorschuss', 'Vorschuss aus der Lagerkasse'], ['Nachschuss', 'Nachschuss aus der Lagerkasse'], ['Rückgabe', 'Rückgabe an die Lagerkasse']])), beschriftet('Betrag (€)', feld('ku_geld', { type: 'text', inputmode: 'decimal' }))]),
         knopf('Speichern', () => {
@@ -937,7 +998,8 @@
     }
 
     const belege = (ku.buchungen || []).slice().sort((x, y) => String(y.zeit).localeCompare(String(x.zeit)));
-    el.append(h('details', { klasse: 'karte', open: rolle() === 'pruefung' || null }, [h('summary', { text: 'Buchungen der Küche (' + belege.length + ')' })].concat(belege.map((x) => h('div', { klasse: 'buchung' + (x.art === 'storniert' ? ' storniert' : '') }, [
+    if (E.ku_bu_offen === undefined) E.ku_bu_offen = rolle() === 'pruefung';
+    el.append(h('details', { klasse: 'karte', open: E.ku_bu_offen || null, ontoggle: (e) => { E.ku_bu_offen = e.target.open; } }, [h('summary', { text: 'Buchungen der Küche (' + belege.length + ')' })].concat(belege.map((x) => h('div', { klasse: 'buchung' + (x.art === 'storniert' ? ' storniert' : '') }, [
       h('span', {}, [h('small', { text: tagText(x.zeit) + ' · ' + x.art + (x.beleg ? ' Nr. ' + x.beleg : '') }), ' ' + (x.text || ''),
         x.foto && /^https:\/\//.test(x.foto) ? h('a', { href: x.foto, target: '_blank', rel: 'noopener', text: ' Foto' }) : (x.foto === 'wartet' ? h('small', { text: ' Foto wartet' }) : null)]),
       h('b', { text: euro(x.betrag) }),
@@ -954,9 +1016,12 @@
         h('tbody', {}, (a.aktion.tage || []).map((t) => h('tr', {}, [h('td', { text: t.text }), h('td', { text: (plan[t.iso] || {}).mittag || '' }), h('td', { text: (plan[t.iso] || {}).abend || '' })])))])]), 'leer klein'),
       h('div', {}, (a.aktion.tage || []).map((t) => {
         const p = plan[t.iso] || {};
-        const mi = h('input', { klasse: 'feld', id: 'sp_m_' + t.iso, value: p.mittag || '', placeholder: 'Mittag', 'aria-label': 'Mittag ' + t.text, disabled: schreiben ? null : true });
-        const ab = h('input', { klasse: 'feld', id: 'sp_a_' + t.iso, value: p.abend || '', placeholder: 'Abend', 'aria-label': 'Abend ' + t.text, disabled: schreiben ? null : true });
-        const speichern = () => { if (mi.value !== (p.mittag || '') || ab.value !== (p.abend || '')) vorgang('ku.speise', { datum: t.iso, mittag: mi.value.trim(), abend: ab.value.trim() }); };
+        const mi = merke(h('input', { klasse: 'feld', id: 'sp_m_' + t.iso, value: p.mittag || '', placeholder: 'Mittag', 'aria-label': 'Mittag ' + t.text, disabled: schreiben ? null : true }));
+        const ab = merke(h('input', { klasse: 'feld', id: 'sp_a_' + t.iso, value: p.abend || '', placeholder: 'Abend', 'aria-label': 'Abend ' + t.text, disabled: schreiben ? null : true }));
+        const speichern = () => {
+          vergessen(mi); vergessen(ab);
+          if (mi.value !== (p.mittag || '') || ab.value !== (p.abend || '')) { vorgang('ku.speise', { datum: t.iso, mittag: mi.value.trim(), abend: ab.value.trim() }, true); p.mittag = mi.value.trim(); p.abend = ab.value.trim(); }
+        };
         mi.addEventListener('change', speichern); ab.addEventListener('change', speichern);
         return h('div', { klasse: 'speisezeile' + (t.vorlager ? ' vorlager' : '') }, [h('span', { text: t.text }), mi, ab]);
       }))
@@ -1057,22 +1122,19 @@
         h('p', { klasse: 'klein', text: 'Mit Telefonnummern, Impfungen, Allergien und Medikamenten. Sie wird nur mit Netz geladen, nicht auf dem Handy gespeichert, und gleich gedruckt. Deshalb vor dem Lager ausdrucken und in die Notfallmappe legen.' }),
         knopf('Notfallliste drucken', notfallDrucken)
       ]));
-      const pers = a.personen || [];
+      const pers = leute(a);
       el.append(h('section', { klasse: 'karte' }, [
         h('h2', { text: 'Personen' }),
-        h('p', { klasse: 'klein', text: 'Wer Geld annehmen darf (Bierkasse) und wer bei Wache und LVD mit ausgelost wird.' }),
+        h('p', { klasse: 'klein', text: 'Wer Geld annehmen darf (Bierkasse) und wer bei Wache und LVD mit ausgelost wird. Angemeldete Leiter stehen automatisch hier und sind bei Wache und LVD dabei. Wache und LVD gibt es nur für angemeldete Leiter.' }),
         h('table', { klasse: 'tabelle' }, [h('thead', {}, h('tr', {}, ['Name', 'Geld', 'Wache', 'LVD'].map((x) => h('th', { text: x })))),
-          h('tbody', {}, pers.map((p) => h('tr', {}, [h('td', { text: p.name })].concat(['geld', 'wache', 'lvd'].map((f) => h('td', {}, h('input', { type: 'checkbox', checked: p[f], 'aria-label': f + ' ' + p.name, onchange: (e) => vorgang('person.setze', { name: p.name, feld: f, wert: e.target.checked }) })))))))]),
+          h('tbody', {}, pers.map((p) => h('tr', {}, [h('td', { text: p.name })].concat(['geld', 'wache', 'lvd'].map((f) => h('td', {}, f !== 'geld' && !p.leiter
+            ? h('span', { klasse: 'grau', title: 'nicht als Leiter angemeldet', text: '–' })
+            : h('input', { type: 'checkbox', id: hakenId('m' + f, p.name), checked: p[f], 'aria-label': { geld: 'Geld annehmen', wache: 'Wache', lvd: 'LVD' }[f] + ': ' + p.name, onchange: (e) => personSetzen(p, f, e.target.checked) })))))))]),
         h('div', { klasse: 'raster2' }, [beschriftet('Neue Person', feld('ps_name', { placeholder: 'Vor- und Nachname' })), h('div', { klasse: 'zeile ende' }, knopf('Hinzufügen', () => {
           const n = (E.ps_name || '').trim();
           if (!/\S+\s+\S+/.test(n)) { toast('Bitte Vor- und Nachname'); return; }
           vorgang('person.neu', { name: n, geld: false, wache: true, lvd: true }, true); delete E.ps_name; zeichne();
-        }, 'leer'))]),
-        h('button', { type: 'button', klasse: 'knopf leer klein', onclick: () => {
-          const leiter = (a.teilnehmer || []).filter((t) => !t.kind && t.status === 'angemeldet' && !pers.some((p) => p.name.toLowerCase() === t.name.toLowerCase()));
-          leiter.forEach((t) => warte.push({ id: neueId(), zeit: jetztIso(), art: 'person.neu', name: t.name, geld: false, wache: true, lvd: true }));
-          schreib(SP.warte, warte); toast(leiter.length ? leiter.length + ' Leiter übernommen' : 'Alle angemeldeten Leiter sind schon da'); zeichne(); senden();
-        } }, 'Alle angemeldeten Leiter übernehmen')
+        }, 'leer'))])
       ]));
       el.append(fotoBereich(a));
     }
