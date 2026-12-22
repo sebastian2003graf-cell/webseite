@@ -1,0 +1,2022 @@
+{
+ "ok": true,
+ "hinweis": "",
+ "kontakt": {
+  "mail": "dpsg-grafenau@gmx.de",
+  "telefon": "",
+  "stavos": "Sebastian Graf und Simon Schießl",
+  "stammplatz": ""
+ },
+ "gruppenstunden": [
+  {
+   "stufe": "Biber",
+   "alter": "4 bis 7 Jahre",
+   "wochentag": "",
+   "uhrzeit": "",
+   "ort": "",
+   "ansprechpartner": "",
+   "farbe": "#8a94a8"
+  },
+  {
+   "stufe": "Wölflinge",
+   "alter": "7 bis 10 Jahre",
+   "wochentag": "",
+   "uhrzeit": "",
+   "ort": "",
+   "ansprechpartner": "",
+   "farbe": "#E8742A"
+  },
+  {
+   "stufe": "Jungpfadfinder",
+   "alter": "10 bis 13 Jahre",
+   "wochentag": "",
+   "uhrzeit": "",
+   "ort": "",
+   "ansprechpartner": "",
+   "farbe": "#1E6FB8"
+  },
+  {
+   "stufe": "Pfadfinder",
+   "alter": "13 bis 16 Jahre",
+   "wochentag": "",
+   "uhrzeit": "",
+   "ort": "",
+   "ansprechpartner": "",
+   "farbe": "#2E8B3E"
+  },
+  {
+   "stufe": "Rover",
+   "alter": "16 bis 20 Jahre",
+   "wochentag": "",
+   "uhrzeit": "",
+   "ort": "",
+   "ansprechpartner": "",
+   "farbe": "#C8202F"
+  }
+ ],
+ "termine": [
+  {
+   "von": "2027-02-09",
+   "bis": "",
+   "titel": "Waffeln am Faschingsdienstag",
+   "ort": "Kurpark Grafenau",
+   "pfad": ""
+  },
+  {
+   "von": "2027-05-16",
+   "bis": "2027-05-22",
+   "titel": "Pfingstlager, Motto Mittelalter",
+   "ort": "Lagerplatz bei Kaußing",
+   "pfad": "lager"
+  },
+  {
+   "von": "2027-07-02",
+   "bis": "",
+   "titel": "Volksfestzug",
+   "ort": "Grafenau",
+   "pfad": ""
+  },
+  {
+   "von": "2027-07-24",
+   "bis": "",
+   "titel": "Legoland-Fahrt",
+   "ort": "Legoland Günzburg",
+   "pfad": "legoland"
+  },
+  {
+   "von": "2027-09-18",
+   "bis": "2027-09-19",
+   "titel": "Hajk Rachel bis Lusen",
+   "ort": "Nationalpark Bayerischer Wald",
+   "pfad": "hajk"
+  }
+ ],
+ "aktionen": [
+  {
+   "pfad": "lager",
+   "name": "Pfingstlager 2027",
+   "status": "offen",
+   "beginn": "2027-05-16",
+   "ende": "2027-05-22",
+   "ort": "Lagerplatz bei Kaußing, Gemeinde Grattersdorf",
+   "einleitung": "Eine Woche Zeltlager auf dem Lagerplatz bei Kaußing. Das Motto ist Mittelalter."
+  },
+  {
+   "pfad": "legoland",
+   "name": "Legoland-Fahrt 2027",
+   "status": "bald",
+   "beginn": "2027-07-24",
+   "ende": "2027-07-24",
+   "ort": "Legoland Deutschland, Günzburg",
+   "einleitung": "Am Samstag, 24. Juli 2027 fahren wir gemeinsam ins Legoland."
+  },
+  {
+   "pfad": "hajk",
+   "name": "Hajk Rachel bis Lusen 2027",
+   "status": "bald",
+   "beginn": "2027-09-18",
+   "ende": "2027-09-19",
+   "ort": "Nationalpark Bayerischer Wald, Übernachtung am Stammplatz",
+   "einleitung": "Wir wandern vom Rachel zum Lusen und übernachten am Stammplatz."
+  },
+  {
+   "pfad": "baum",
+   "name": "Christbaumaktion 2028",
+   "status": "bald",
+   "beginn": "",
+   "ende": "",
+   "ort": "",
+   "einleitung": "Wir holen Ihren ausgedienten Christbaum im Januar ab."
+  }
+ ],
+ "fotospeicher": "",
+ "aktionDetails": {
+  "lager": {
+   "ok": true,
+   "pfad": "lager",
+   "name": "Pfingstlager 2027",
+   "status": "offen",
+   "anmeldungAb": "",
+   "anmeldeschluss": "",
+   "beginn": "2027-05-16",
+   "ende": "2027-05-22",
+   "vorlagerAb": "2027-05-06",
+   "ort": "Lagerplatz bei Kaußing, Gemeinde Grattersdorf",
+   "kartenlink": "https://maps.app.goo.gl/mCkERFwkEDc27rrH8",
+   "bringzeit": "",
+   "abholzeit": "",
+   "einleitung": "Eine Woche Zeltlager auf dem Lagerplatz bei Kaußing. Das Motto ist Mittelalter.",
+   "hinweise": "Es fährt kein Bus. Bitte bringen Sie Ihr Kind selbst zum Lagerplatz und holen Sie es dort wieder ab. Versichertenkarte und EU-Gesundheitskarte gehören ins Gepäck. Medikamente, die unter Aufsicht genommen werden müssen, geben Sie bitte bei der Lagerleitung ab. Handys und elektronisches Spielzeug bleiben zuhause, Spiele und Musikinstrumente dürfen mit. Für Getränke und den Lagerkiosk reichen erfahrungsgemäß 20 bis 30 Euro Taschengeld. Muss das Lager wegen des Wetters abgebrochen werden, gibt es den Beitrag nicht zurück.",
+   "preise": {
+    "mitglied": 60,
+    "gast": 80,
+    "geschwisterrabatt": 5,
+    "leiter": 60,
+    "vorlagertag": 5
+   },
+   "tage": [
+    {
+     "iso": "2027-05-06",
+     "text": "Do 06.05.",
+     "vorlager": true
+    },
+    {
+     "iso": "2027-05-07",
+     "text": "Fr 07.05.",
+     "vorlager": true
+    },
+    {
+     "iso": "2027-05-08",
+     "text": "Sa 08.05.",
+     "vorlager": true
+    },
+    {
+     "iso": "2027-05-09",
+     "text": "So 09.05.",
+     "vorlager": true
+    },
+    {
+     "iso": "2027-05-10",
+     "text": "Mo 10.05.",
+     "vorlager": true
+    },
+    {
+     "iso": "2027-05-11",
+     "text": "Di 11.05.",
+     "vorlager": true
+    },
+    {
+     "iso": "2027-05-12",
+     "text": "Mi 12.05.",
+     "vorlager": true
+    },
+    {
+     "iso": "2027-05-13",
+     "text": "Do 13.05.",
+     "vorlager": true
+    },
+    {
+     "iso": "2027-05-14",
+     "text": "Fr 14.05.",
+     "vorlager": true
+    },
+    {
+     "iso": "2027-05-15",
+     "text": "Sa 15.05.",
+     "vorlager": true
+    },
+    {
+     "iso": "2027-05-16",
+     "text": "So 16.05.",
+     "vorlager": false
+    },
+    {
+     "iso": "2027-05-17",
+     "text": "Mo 17.05.",
+     "vorlager": false
+    },
+    {
+     "iso": "2027-05-18",
+     "text": "Di 18.05.",
+     "vorlager": false
+    },
+    {
+     "iso": "2027-05-19",
+     "text": "Mi 19.05.",
+     "vorlager": false
+    },
+    {
+     "iso": "2027-05-20",
+     "text": "Do 20.05.",
+     "vorlager": false
+    },
+    {
+     "iso": "2027-05-21",
+     "text": "Fr 21.05.",
+     "vorlager": false
+    },
+    {
+     "iso": "2027-05-22",
+     "text": "Sa 22.05.",
+     "vorlager": false
+    }
+   ],
+   "kontakt": {
+    "mail": "dpsg-grafenau@gmx.de",
+    "telefon": ""
+   },
+   "ueberweisung": false,
+   "packliste": [
+    {
+     "kategorie": "Kleidung",
+     "dinge": [
+      {
+       "text": "Kluft, Halstuch und Knoten",
+       "fett": true,
+       "hinweis": ""
+      },
+      {
+       "text": "evtl. Stammes-T-Shirt",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "einfache T-Shirts",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "Pullover",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "lange und kurze Hosen",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "warme und wasserfeste Jacke",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "Unterwäsche",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "Strümpfe",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "bequeme Schuhe",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "Gummistiefel",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "Badesandalen",
+       "fett": false,
+       "hinweis": ""
+      }
+     ]
+    },
+    {
+     "kategorie": "Schlafzeug",
+     "dinge": [
+      {
+       "text": "Kissen",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "Schlafsack",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "Luftmatratze",
+       "fett": false,
+       "hinweis": "keine Liege, kein Feldbett"
+      },
+      {
+       "text": "Schlafanzug",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "evtl. Wärmflasche",
+       "fett": false,
+       "hinweis": ""
+      }
+     ]
+    },
+    {
+     "kategorie": "Spezielle Kleidung",
+     "dinge": [
+      {
+       "text": "Wanderschuhe",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "Badebekleidung",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "Regenjacke",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "Kopfbedeckung (Kappe oder Hut)",
+       "fett": false,
+       "hinweis": ""
+      }
+     ]
+    },
+    {
+     "kategorie": "Waschzeug",
+     "dinge": [
+      {
+       "text": "Kulturtasche",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "Waschlappen",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "Handtücher",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "Zahnbürste",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "Zahnpasta",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "Kamm oder Bürste",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "Duschgel und Shampoo",
+       "fett": false,
+       "hinweis": ""
+      }
+     ]
+    },
+    {
+     "kategorie": "Essgeschirr",
+     "dinge": [
+      {
+       "text": "Brotzeitbox",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "Teller, Tasse/Becher",
+       "fett": false,
+       "hinweis": "keine Keramik, zu schwer und zerbrechlich"
+      },
+      {
+       "text": "Besteck",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "Geschirrhandtuch",
+       "fett": false,
+       "hinweis": ""
+      }
+     ]
+    },
+    {
+     "kategorie": "Wichtige Utensilien",
+     "dinge": [
+      {
+       "text": "Versichertenkarte",
+       "fett": true,
+       "hinweis": ""
+      },
+      {
+       "text": "EU-Gesundheitskarte",
+       "fett": true,
+       "hinweis": ""
+      },
+      {
+       "text": "Medizin, falls erforderlich",
+       "fett": false,
+       "hinweis": "Medikament mit Namen und Dosierung versehen, bei der Lagerleitung abgeben"
+      },
+      {
+       "text": "evtl. Ersatzbrille",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "Hardbox für Brille",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "Sonnenmilch",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "Mücken- und Insektenschutz",
+       "fett": false,
+       "hinweis": ""
+      }
+     ]
+    },
+    {
+     "kategorie": "Sonstiges",
+     "dinge": [
+      {
+       "text": "Tagesrucksack",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "Taschentücher",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "Taschenlampe",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "Taschenmesser",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "Trinkflasche (kein Glas)",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "Spiele",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "evtl. Schreibzeug",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "Musikinstrumente (z. B. Gitarre)",
+       "fett": false,
+       "hinweis": ""
+      }
+     ]
+    },
+    {
+     "kategorie": "Was kann zuhause bleiben",
+     "dinge": [
+      {
+       "text": "Handys",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "elektronische Spielzeuge",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "Süßigkeiten",
+       "fett": false,
+       "hinweis": ""
+      },
+      {
+       "text": "tragbare Musikanlagen",
+       "fett": false,
+       "hinweis": ""
+      }
+     ]
+    }
+   ],
+   "formulare": [
+    {
+     "key": "kind",
+     "titel": "Kind anmelden",
+     "anrede": "Sie",
+     "schritte": [
+      {
+       "titel": "Ihr Kind",
+       "felder": [
+        {
+         "key": "vorname",
+         "label": "Vorname",
+         "typ": "text",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": 60,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "nachname",
+         "label": "Nachname",
+         "typ": "text",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": 60,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "geburtsdatum",
+         "label": "Geburtsdatum",
+         "typ": "date",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "strasse",
+         "label": "Straße und Hausnummer",
+         "typ": "text",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": 100,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "plz_ort",
+         "label": "PLZ und Ort",
+         "typ": "text",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": 80,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "mitglied",
+         "label": "Mitglied oder Gast?",
+         "typ": "auswahl",
+         "pflicht": true,
+         "optionen": [
+          "Mitglied im Stamm",
+          "Gast"
+         ],
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        }
+       ]
+      },
+      {
+       "titel": "Erziehungsberechtigte",
+       "felder": [
+        {
+         "key": "eltern_name",
+         "label": "Name der erziehungsberechtigten Person",
+         "typ": "text",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": 100,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "eltern_telefon",
+         "label": "Handynummer",
+         "typ": "tel",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "Unter dieser Nummer erreichen wir Sie während der Aktion.",
+         "max": 40,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "eltern_telefon2",
+         "label": "Zweite Nummer für Notfälle",
+         "typ": "tel",
+         "pflicht": false,
+         "optionen": null,
+         "hilfe": "",
+         "max": 40,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "eltern_email",
+         "label": "E-Mail-Adresse",
+         "typ": "email",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "Hierhin schicken wir die Bestätigung.",
+         "max": 120,
+         "min": null,
+         "gesundheit": false
+        }
+       ]
+      },
+      {
+       "titel": "Gesundheit und Essen",
+       "felder": [
+        {
+         "key": "vegetarisch",
+         "label": "Vegetarisch?",
+         "typ": "janein",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "schwimmer",
+         "label": "Schwimmer?",
+         "typ": "janein",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "tetanus",
+         "label": "Gegen Tetanus geimpft?",
+         "typ": "auswahl",
+         "pflicht": true,
+         "optionen": [
+          "ja",
+          "nein",
+          "weiß nicht"
+         ],
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": true
+        },
+        {
+         "key": "fsme",
+         "label": "Gegen FSME (Zecken) geimpft?",
+         "typ": "auswahl",
+         "pflicht": true,
+         "optionen": [
+          "ja",
+          "nein",
+          "weiß nicht"
+         ],
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": true
+        },
+        {
+         "key": "impfen_notfall",
+         "label": "Darf im Notfall geimpft werden?",
+         "typ": "janein",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": true
+        },
+        {
+         "key": "gesundheit_text",
+         "label": "Allergien, Krankheiten, Medikamente",
+         "typ": "textarea",
+         "pflicht": false,
+         "optionen": null,
+         "hilfe": "Leer lassen, wenn es nichts gibt.",
+         "max": 600,
+         "min": null,
+         "gesundheit": true
+        },
+        {
+         "key": "ernaehrung",
+         "label": "Besonderheiten beim Essen",
+         "typ": "textarea",
+         "pflicht": false,
+         "optionen": null,
+         "hilfe": "Zum Beispiel laktosefrei oder kein Schweinefleisch.",
+         "max": 300,
+         "min": null,
+         "gesundheit": true
+        },
+        {
+         "key": "einwilligung_gesundheit",
+         "label": "Ich willige ein, dass diese Gesundheitsangaben für die Betreuung während der Aktion gespeichert werden. Die Angaben sind nur für die Lagerleitung sichtbar und werden 30 Tage nach der Aktion gelöscht.",
+         "typ": "haken",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        }
+       ]
+      },
+      {
+       "titel": "Einverständnis",
+       "felder": [
+        {
+         "key": "fotos",
+         "label": "Dürfen Fotos für Werbung (Internet, Zeitung) verwendet werden?",
+         "typ": "janein",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "fotos_intern",
+         "label": "Dürfen Fotos, auf denen Ihr Kind zu sehen ist, im geschützten Fotospeicher des Stammes gezeigt werden? Den sehen nur Mitglieder und ihre Familien nach Anmeldung.",
+         "typ": "janein",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "erstversorgung",
+         "label": "Ich bin einverstanden, dass die Leiterinnen und Leiter kleinere Verletzungen (Pflaster, Abschürfungen, Prellungen) selbst versorgen.",
+         "typ": "haken",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "hinweise_gelesen",
+         "label": "Ich habe die Hinweise gelesen. Wird die Aktion wegen des Wetters abgebrochen, gibt es den Beitrag nicht zurück.",
+         "typ": "haken",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "unterschrift",
+         "label": "Ihr Name als Unterschrift",
+         "typ": "text",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "Mit Ihrem Namen bestätigen Sie die Anmeldung verbindlich.",
+         "max": 100,
+         "min": null,
+         "gesundheit": false
+        }
+       ]
+      },
+      {
+       "titel": "Zum Schluss",
+       "felder": [
+        {
+         "key": "wie_erfahren",
+         "label": "Wie haben Sie von uns erfahren?",
+         "typ": "auswahl",
+         "pflicht": false,
+         "optionen": [
+          "Einladung",
+          "Gruppenstunde",
+          "Freunde oder Familie",
+          "Webseite",
+          "Zeitung",
+          "Pfarrbrief",
+          "Sonstiges"
+         ],
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "anmerkungen",
+         "label": "Möchten Sie uns noch etwas sagen?",
+         "typ": "textarea",
+         "pflicht": false,
+         "optionen": null,
+         "hilfe": "",
+         "max": 600,
+         "min": null,
+         "gesundheit": false
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "key": "leiter",
+     "titel": "Leiter und Rover",
+     "anrede": "du",
+     "schritte": [
+      {
+       "titel": "Über dich",
+       "felder": [
+        {
+         "key": "vorname",
+         "label": "Vorname",
+         "typ": "text",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": 60,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "nachname",
+         "label": "Nachname",
+         "typ": "text",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": 60,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "geburtsdatum",
+         "label": "Geburtsdatum",
+         "typ": "date",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "telefon",
+         "label": "Handynummer",
+         "typ": "tel",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": 40,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "email",
+         "label": "E-Mail-Adresse",
+         "typ": "email",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": 120,
+         "min": null,
+         "gesundheit": false
+        }
+       ]
+      },
+      {
+       "titel": "Deine Tage",
+       "felder": [
+        {
+         "key": "tage",
+         "label": "An welchen Tagen bist du da?",
+         "typ": "tage",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "mahlzeiten",
+         "label": "Anmerkungen zu Mahlzeiten",
+         "typ": "textarea",
+         "pflicht": false,
+         "optionen": null,
+         "hilfe": "Zum Beispiel: Freitag nur Mittagessen, keine Übernachtung.",
+         "max": 300,
+         "min": null,
+         "gesundheit": false
+        }
+       ]
+      },
+      {
+       "titel": "Gesundheit und Essen",
+       "felder": [
+        {
+         "key": "vegetarisch",
+         "label": "Vegetarisch?",
+         "typ": "janein",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "schwimmer",
+         "label": "Schwimmer?",
+         "typ": "janein",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "tetanus",
+         "label": "Gegen Tetanus geimpft?",
+         "typ": "auswahl",
+         "pflicht": true,
+         "optionen": [
+          "ja",
+          "nein",
+          "weiß nicht"
+         ],
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": true
+        },
+        {
+         "key": "fsme",
+         "label": "Gegen FSME (Zecken) geimpft?",
+         "typ": "auswahl",
+         "pflicht": true,
+         "optionen": [
+          "ja",
+          "nein",
+          "weiß nicht"
+         ],
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": true
+        },
+        {
+         "key": "impfen_notfall",
+         "label": "Darf im Notfall geimpft werden?",
+         "typ": "janein",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": true
+        },
+        {
+         "key": "gesundheit_text",
+         "label": "Allergien, Krankheiten, Medikamente",
+         "typ": "textarea",
+         "pflicht": false,
+         "optionen": null,
+         "hilfe": "Leer lassen, wenn es nichts gibt.",
+         "max": 600,
+         "min": null,
+         "gesundheit": true
+        },
+        {
+         "key": "ernaehrung",
+         "label": "Besonderheiten beim Essen",
+         "typ": "textarea",
+         "pflicht": false,
+         "optionen": null,
+         "hilfe": "Zum Beispiel laktosefrei oder kein Schweinefleisch.",
+         "max": 300,
+         "min": null,
+         "gesundheit": true
+        },
+        {
+         "key": "einwilligung_gesundheit",
+         "label": "Ich willige ein, dass diese Gesundheitsangaben für die Betreuung während der Aktion gespeichert werden. Die Angaben sind nur für die Lagerleitung sichtbar und werden 30 Tage nach der Aktion gelöscht.",
+         "typ": "haken",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        }
+       ]
+      },
+      {
+       "titel": "Zelt und Abbau",
+       "felder": [
+        {
+         "key": "zelt",
+         "label": "Zelt-Wunsch",
+         "typ": "text",
+         "pflicht": false,
+         "optionen": null,
+         "hilfe": "",
+         "max": 80,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "abbauen",
+         "label": "Hilfst du beim Abbauen?",
+         "typ": "janein",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "anhaengekupplung",
+         "label": "Hast du eine Anhängekupplung?",
+         "typ": "janein",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "auto",
+         "label": "Kommst du mit dem Auto?",
+         "typ": "janein",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        }
+       ]
+      },
+      {
+       "titel": "Zum Schluss",
+       "felder": [
+        {
+         "key": "fotos",
+         "label": "Dürfen Fotos für Werbung (Internet, Zeitung) verwendet werden?",
+         "typ": "janein",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "fotos_intern",
+         "label": "Dürfen Fotos von dir im geschützten Fotospeicher des Stammes gezeigt werden? Den sehen nur Mitglieder und ihre Familien nach Anmeldung.",
+         "typ": "janein",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "hinweise_gelesen",
+         "label": "Ich habe die Hinweise gelesen. Wird die Aktion wegen des Wetters abgebrochen, gibt es den Beitrag nicht zurück.",
+         "typ": "haken",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "anmerkungen",
+         "label": "Möchtest du uns noch etwas sagen?",
+         "typ": "textarea",
+         "pflicht": false,
+         "optionen": null,
+         "hilfe": "",
+         "max": 600,
+         "min": null,
+         "gesundheit": false
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "legoland": {
+   "ok": true,
+   "pfad": "legoland",
+   "name": "Legoland-Fahrt 2027",
+   "status": "bald",
+   "anmeldungAb": "",
+   "anmeldeschluss": "",
+   "beginn": "2027-07-24",
+   "ende": "2027-07-24",
+   "vorlagerAb": "",
+   "ort": "Legoland Deutschland, Günzburg",
+   "kartenlink": "",
+   "bringzeit": "",
+   "abholzeit": "",
+   "einleitung": "Am Samstag, 24. Juli 2027 fahren wir gemeinsam ins Legoland.",
+   "hinweise": "",
+   "preise": {
+    "mitglied": null,
+    "gast": null,
+    "geschwisterrabatt": null,
+    "leiter": null,
+    "vorlagertag": null
+   },
+   "tage": [
+    {
+     "iso": "2027-07-24",
+     "text": "Sa 24.07.",
+     "vorlager": false
+    }
+   ],
+   "kontakt": {
+    "mail": "dpsg-grafenau@gmx.de",
+    "telefon": ""
+   },
+   "ueberweisung": false,
+   "packliste": [],
+   "formulare": [
+    {
+     "key": "kind_kurz",
+     "titel": "Kind anmelden",
+     "anrede": "Sie",
+     "schritte": [
+      {
+       "titel": "Ihr Kind",
+       "felder": [
+        {
+         "key": "vorname",
+         "label": "Vorname",
+         "typ": "text",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": 60,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "nachname",
+         "label": "Nachname",
+         "typ": "text",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": 60,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "geburtsdatum",
+         "label": "Geburtsdatum",
+         "typ": "date",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "mitglied",
+         "label": "Mitglied oder Gast?",
+         "typ": "auswahl",
+         "pflicht": true,
+         "optionen": [
+          "Mitglied im Stamm",
+          "Gast"
+         ],
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        }
+       ]
+      },
+      {
+       "titel": "Erziehungsberechtigte",
+       "felder": [
+        {
+         "key": "eltern_name",
+         "label": "Name der erziehungsberechtigten Person",
+         "typ": "text",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": 100,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "eltern_telefon",
+         "label": "Handynummer",
+         "typ": "tel",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "Unter dieser Nummer erreichen wir Sie während der Aktion.",
+         "max": 40,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "eltern_email",
+         "label": "E-Mail-Adresse",
+         "typ": "email",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "Hierhin schicken wir die Bestätigung.",
+         "max": 120,
+         "min": null,
+         "gesundheit": false
+        }
+       ]
+      },
+      {
+       "titel": "Gesundheit und Einverständnis",
+       "felder": [
+        {
+         "key": "gesundheit_text",
+         "label": "Allergien, Krankheiten, Medikamente",
+         "typ": "textarea",
+         "pflicht": false,
+         "optionen": null,
+         "hilfe": "Leer lassen, wenn es nichts gibt.",
+         "max": 600,
+         "min": null,
+         "gesundheit": true
+        },
+        {
+         "key": "einwilligung_gesundheit",
+         "label": "Ich willige ein, dass diese Gesundheitsangaben für die Betreuung während der Aktion gespeichert werden. Die Angaben sind nur für die Lagerleitung sichtbar und werden 30 Tage nach der Aktion gelöscht.",
+         "typ": "haken",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "fotos",
+         "label": "Dürfen Fotos für Werbung (Internet, Zeitung) verwendet werden?",
+         "typ": "janein",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "fotos_intern",
+         "label": "Dürfen Fotos, auf denen Ihr Kind zu sehen ist, im geschützten Fotospeicher des Stammes gezeigt werden? Den sehen nur Mitglieder und ihre Familien nach Anmeldung.",
+         "typ": "janein",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "erstversorgung",
+         "label": "Ich bin einverstanden, dass die Leiterinnen und Leiter kleinere Verletzungen (Pflaster, Abschürfungen, Prellungen) selbst versorgen.",
+         "typ": "haken",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "unterschrift",
+         "label": "Ihr Name als Unterschrift",
+         "typ": "text",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "Mit Ihrem Namen bestätigen Sie die Anmeldung verbindlich.",
+         "max": 100,
+         "min": null,
+         "gesundheit": false
+        }
+       ]
+      },
+      {
+       "titel": "Zum Schluss",
+       "felder": [
+        {
+         "key": "wie_erfahren",
+         "label": "Wie haben Sie von uns erfahren?",
+         "typ": "auswahl",
+         "pflicht": false,
+         "optionen": [
+          "Einladung",
+          "Gruppenstunde",
+          "Freunde oder Familie",
+          "Webseite",
+          "Zeitung",
+          "Pfarrbrief",
+          "Sonstiges"
+         ],
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "anmerkungen",
+         "label": "Möchten Sie uns noch etwas sagen?",
+         "typ": "textarea",
+         "pflicht": false,
+         "optionen": null,
+         "hilfe": "",
+         "max": 600,
+         "min": null,
+         "gesundheit": false
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "key": "erwachsene",
+     "titel": "Leiter anmelden",
+     "anrede": "du",
+     "schritte": [
+      {
+       "titel": "Über dich",
+       "felder": [
+        {
+         "key": "vorname",
+         "label": "Vorname",
+         "typ": "text",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": 60,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "nachname",
+         "label": "Nachname",
+         "typ": "text",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": 60,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "telefon",
+         "label": "Handynummer",
+         "typ": "tel",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": 40,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "email",
+         "label": "E-Mail-Adresse",
+         "typ": "email",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": 120,
+         "min": null,
+         "gesundheit": false
+        }
+       ]
+      },
+      {
+       "titel": "Deine Tage und Essen",
+       "felder": [
+        {
+         "key": "tage",
+         "label": "An welchen Tagen bist du da?",
+         "typ": "tage",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "vegetarisch",
+         "label": "Vegetarisch?",
+         "typ": "janein",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "ernaehrung",
+         "label": "Besonderheiten beim Essen",
+         "typ": "textarea",
+         "pflicht": false,
+         "optionen": null,
+         "hilfe": "Zum Beispiel laktosefrei oder kein Schweinefleisch.",
+         "max": 300,
+         "min": null,
+         "gesundheit": true
+        },
+        {
+         "key": "anmerkungen",
+         "label": "Möchtest du uns noch etwas sagen?",
+         "typ": "textarea",
+         "pflicht": false,
+         "optionen": null,
+         "hilfe": "",
+         "max": 600,
+         "min": null,
+         "gesundheit": false
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "hajk": {
+   "ok": true,
+   "pfad": "hajk",
+   "name": "Hajk Rachel bis Lusen 2027",
+   "status": "bald",
+   "anmeldungAb": "",
+   "anmeldeschluss": "",
+   "beginn": "2027-09-18",
+   "ende": "2027-09-19",
+   "vorlagerAb": "",
+   "ort": "Nationalpark Bayerischer Wald, Übernachtung am Stammplatz",
+   "kartenlink": "",
+   "bringzeit": "",
+   "abholzeit": "",
+   "einleitung": "Wir wandern vom Rachel zum Lusen und übernachten am Stammplatz.",
+   "hinweise": "",
+   "preise": {
+    "mitglied": null,
+    "gast": null,
+    "geschwisterrabatt": null,
+    "leiter": null,
+    "vorlagertag": null
+   },
+   "tage": [
+    {
+     "iso": "2027-09-18",
+     "text": "Sa 18.09.",
+     "vorlager": false
+    },
+    {
+     "iso": "2027-09-19",
+     "text": "So 19.09.",
+     "vorlager": false
+    }
+   ],
+   "kontakt": {
+    "mail": "dpsg-grafenau@gmx.de",
+    "telefon": ""
+   },
+   "ueberweisung": false,
+   "packliste": [],
+   "formulare": [
+    {
+     "key": "kind_kurz",
+     "titel": "Kind anmelden",
+     "anrede": "Sie",
+     "schritte": [
+      {
+       "titel": "Ihr Kind",
+       "felder": [
+        {
+         "key": "vorname",
+         "label": "Vorname",
+         "typ": "text",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": 60,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "nachname",
+         "label": "Nachname",
+         "typ": "text",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": 60,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "geburtsdatum",
+         "label": "Geburtsdatum",
+         "typ": "date",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "mitglied",
+         "label": "Mitglied oder Gast?",
+         "typ": "auswahl",
+         "pflicht": true,
+         "optionen": [
+          "Mitglied im Stamm",
+          "Gast"
+         ],
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        }
+       ]
+      },
+      {
+       "titel": "Erziehungsberechtigte",
+       "felder": [
+        {
+         "key": "eltern_name",
+         "label": "Name der erziehungsberechtigten Person",
+         "typ": "text",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": 100,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "eltern_telefon",
+         "label": "Handynummer",
+         "typ": "tel",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "Unter dieser Nummer erreichen wir Sie während der Aktion.",
+         "max": 40,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "eltern_email",
+         "label": "E-Mail-Adresse",
+         "typ": "email",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "Hierhin schicken wir die Bestätigung.",
+         "max": 120,
+         "min": null,
+         "gesundheit": false
+        }
+       ]
+      },
+      {
+       "titel": "Gesundheit und Einverständnis",
+       "felder": [
+        {
+         "key": "gesundheit_text",
+         "label": "Allergien, Krankheiten, Medikamente",
+         "typ": "textarea",
+         "pflicht": false,
+         "optionen": null,
+         "hilfe": "Leer lassen, wenn es nichts gibt.",
+         "max": 600,
+         "min": null,
+         "gesundheit": true
+        },
+        {
+         "key": "einwilligung_gesundheit",
+         "label": "Ich willige ein, dass diese Gesundheitsangaben für die Betreuung während der Aktion gespeichert werden. Die Angaben sind nur für die Lagerleitung sichtbar und werden 30 Tage nach der Aktion gelöscht.",
+         "typ": "haken",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "fotos",
+         "label": "Dürfen Fotos für Werbung (Internet, Zeitung) verwendet werden?",
+         "typ": "janein",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "fotos_intern",
+         "label": "Dürfen Fotos, auf denen Ihr Kind zu sehen ist, im geschützten Fotospeicher des Stammes gezeigt werden? Den sehen nur Mitglieder und ihre Familien nach Anmeldung.",
+         "typ": "janein",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "erstversorgung",
+         "label": "Ich bin einverstanden, dass die Leiterinnen und Leiter kleinere Verletzungen (Pflaster, Abschürfungen, Prellungen) selbst versorgen.",
+         "typ": "haken",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "unterschrift",
+         "label": "Ihr Name als Unterschrift",
+         "typ": "text",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "Mit Ihrem Namen bestätigen Sie die Anmeldung verbindlich.",
+         "max": 100,
+         "min": null,
+         "gesundheit": false
+        }
+       ]
+      },
+      {
+       "titel": "Zum Schluss",
+       "felder": [
+        {
+         "key": "wie_erfahren",
+         "label": "Wie haben Sie von uns erfahren?",
+         "typ": "auswahl",
+         "pflicht": false,
+         "optionen": [
+          "Einladung",
+          "Gruppenstunde",
+          "Freunde oder Familie",
+          "Webseite",
+          "Zeitung",
+          "Pfarrbrief",
+          "Sonstiges"
+         ],
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "anmerkungen",
+         "label": "Möchten Sie uns noch etwas sagen?",
+         "typ": "textarea",
+         "pflicht": false,
+         "optionen": null,
+         "hilfe": "",
+         "max": 600,
+         "min": null,
+         "gesundheit": false
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "key": "erwachsene",
+     "titel": "Leiter anmelden",
+     "anrede": "du",
+     "schritte": [
+      {
+       "titel": "Über dich",
+       "felder": [
+        {
+         "key": "vorname",
+         "label": "Vorname",
+         "typ": "text",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": 60,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "nachname",
+         "label": "Nachname",
+         "typ": "text",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": 60,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "telefon",
+         "label": "Handynummer",
+         "typ": "tel",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": 40,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "email",
+         "label": "E-Mail-Adresse",
+         "typ": "email",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": 120,
+         "min": null,
+         "gesundheit": false
+        }
+       ]
+      },
+      {
+       "titel": "Deine Tage und Essen",
+       "felder": [
+        {
+         "key": "tage",
+         "label": "An welchen Tagen bist du da?",
+         "typ": "tage",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "vegetarisch",
+         "label": "Vegetarisch?",
+         "typ": "janein",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "ernaehrung",
+         "label": "Besonderheiten beim Essen",
+         "typ": "textarea",
+         "pflicht": false,
+         "optionen": null,
+         "hilfe": "Zum Beispiel laktosefrei oder kein Schweinefleisch.",
+         "max": 300,
+         "min": null,
+         "gesundheit": true
+        },
+        {
+         "key": "anmerkungen",
+         "label": "Möchtest du uns noch etwas sagen?",
+         "typ": "textarea",
+         "pflicht": false,
+         "optionen": null,
+         "hilfe": "",
+         "max": 600,
+         "min": null,
+         "gesundheit": false
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "waldmichl": {
+   "ok": true,
+   "pfad": "waldmichl",
+   "name": "Waldmichl 2027",
+   "status": "bald",
+   "anmeldungAb": "",
+   "anmeldeschluss": "",
+   "beginn": "2027-10-28",
+   "ende": "2027-10-31",
+   "vorlagerAb": "",
+   "ort": "Waldmichl",
+   "kartenlink": "",
+   "bringzeit": "",
+   "abholzeit": "",
+   "einleitung": "Von Donnerstag bis Sonntag.",
+   "hinweise": "",
+   "preise": {
+    "mitglied": null,
+    "gast": null,
+    "geschwisterrabatt": null,
+    "leiter": null,
+    "vorlagertag": null
+   },
+   "tage": [
+    {
+     "iso": "2027-10-28",
+     "text": "Do 28.10.",
+     "vorlager": false
+    },
+    {
+     "iso": "2027-10-29",
+     "text": "Fr 29.10.",
+     "vorlager": false
+    },
+    {
+     "iso": "2027-10-30",
+     "text": "Sa 30.10.",
+     "vorlager": false
+    },
+    {
+     "iso": "2027-10-31",
+     "text": "So 31.10.",
+     "vorlager": false
+    }
+   ],
+   "kontakt": {
+    "mail": "dpsg-grafenau@gmx.de",
+    "telefon": ""
+   },
+   "ueberweisung": false,
+   "packliste": [],
+   "formulare": [
+    {
+     "key": "erwachsene",
+     "titel": "Leiter anmelden",
+     "anrede": "du",
+     "schritte": [
+      {
+       "titel": "Über dich",
+       "felder": [
+        {
+         "key": "vorname",
+         "label": "Vorname",
+         "typ": "text",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": 60,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "nachname",
+         "label": "Nachname",
+         "typ": "text",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": 60,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "telefon",
+         "label": "Handynummer",
+         "typ": "tel",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": 40,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "email",
+         "label": "E-Mail-Adresse",
+         "typ": "email",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": 120,
+         "min": null,
+         "gesundheit": false
+        }
+       ]
+      },
+      {
+       "titel": "Deine Tage und Essen",
+       "felder": [
+        {
+         "key": "tage",
+         "label": "An welchen Tagen bist du da?",
+         "typ": "tage",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "vegetarisch",
+         "label": "Vegetarisch?",
+         "typ": "janein",
+         "pflicht": true,
+         "optionen": null,
+         "hilfe": "",
+         "max": null,
+         "min": null,
+         "gesundheit": false
+        },
+        {
+         "key": "ernaehrung",
+         "label": "Besonderheiten beim Essen",
+         "typ": "textarea",
+         "pflicht": false,
+         "optionen": null,
+         "hilfe": "Zum Beispiel laktosefrei oder kein Schweinefleisch.",
+         "max": 300,
+         "min": null,
+         "gesundheit": true
+        },
+        {
+         "key": "anmerkungen",
+         "label": "Möchtest du uns noch etwas sagen?",
+         "typ": "textarea",
+         "pflicht": false,
+         "optionen": null,
+         "hilfe": "",
+         "max": 600,
+         "min": null,
+         "gesundheit": false
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

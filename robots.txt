@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /orga/
+Disallow: /bierkasse/
+Disallow: /kueche/
+Disallow: /fotos/

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DPSG Stamm Grafenau – Pfadfinder in Grafenau</title>
+<meta name="description" content="Pfadfinder in Grafenau: Gruppenstunden für Kinder und Jugendliche von 4 bis 20 Jahren, Zeltlager und Termine des DPSG Stamm Grafenau.">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="assets/bilder/logo.png">
+</head>
+<body data-basis="" data-startseite>
+<a class="unsichtbar" href="#inhalt">Zum Inhalt springen</a>
+<div class="streifen" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+<header class="kopf">
+  <div class="huelle">
+    <a class="marke" href="./">
+      <img src="assets/bilder/logo.png" alt="" width="52" height="52" data-wegwenn-fehlt>
+      <span><b>DPSG Stamm Grafenau</b><small>Deutsche Pfadfinderschaft Sankt Georg</small></span>
+    </a>
+    <button class="menueknopf" type="button" aria-expanded="false" aria-controls="menue" aria-label="Menü">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="menue" id="menue" aria-label="Hauptmenü">
+      <a href="#gruppenstunden">Gruppenstunden</a>
+      <a href="#termine">Termine</a>
+      <a href="lager/">Pfingstlager</a>
+      <a href="#mitmachen">Mitmachen</a>
+    </nav>
+  </div>
+</header>
+<div class="hinweisband" id="hinweis" hidden></div>
+<main id="inhalt">
+
+<section class="start">
+  <div class="huelle start-raster">
+    <div>
+      <h1>Pfadfinder in Grafenau</h1>
+      <p style="font-size:1.1rem">Wir sind der DPSG Stamm Grafenau. Bei uns treffen sich Kinder und Jugendliche von 4 bis 20 Jahren in ihren Gruppen, sind viel draußen unterwegs und fahren jedes Jahr gemeinsam ins Zeltlager.</p>
+      <div class="knopfreihe">
+        <a class="knopf" href="#mitmachen">Schnupperstunde anfragen</a>
+        <a class="knopf leer" href="#termine">Unsere Termine</a>
+      </div>
+    </div>
+    <div class="foto"><img src="assets/bilder/start.jpg" alt="Pfadfinder des Stammes Grafenau" width="800" height="600" data-wegwenn-fehlt></div>
+  </div>
+</section>
+
+<section class="abschnitt" id="aktionen-abschnitt" hidden>
+  <div class="huelle">
+    <h2>Anmeldungen</h2>
+    <div class="aktionen" id="aktionen"></div>
+  </div>
+</section>
+
+<section class="abschnitt" id="gruppenstunden">
+  <div class="huelle">
+    <h2>Gruppenstunden</h2>
+    <p class="grau" id="stammplatz">Jede Altersstufe hat ihre eigene Gruppe und trifft sich einmal in der Woche.</p>
+    <div class="gruppen" id="gruppen"><p class="laden">Wird geladen …</p></div>
+  </div>
+</section>
+
+<section class="abschnitt" id="termine-abschnitt">
+  <div class="huelle">
+    <h2 id="termine">Termine</h2>
+    <ul class="termine" id="termine-liste"></ul>
+    <button class="knopf leer" type="button" id="kalender" style="margin-top:14px">Termine in den Kalender übernehmen</button>
+  </div>
+</section>
+
+<section class="abschnitt" id="mitmachen">
+  <div class="huelle">
+    <div class="karte dunkel">
+      <h2>Mitmachen</h2>
+      <p>Zum Reinschnuppern kommt man einfach in eine Gruppenstunde. Schreiben Sie uns kurz, dann sagen wir Ihnen, wann und wo die passende Gruppe sich trifft.</p>
+      <form id="schnupper" class="schmal" style="padding:0;margin:0;max-width:560px" novalidate>
+        <div class="feld"><label for="s_name">Ihr Name</label><input id="s_name" name="name" type="text" autocomplete="name" maxlength="100"></div>
+        <div class="feld"><label for="s_alter">Alter des Kindes (freiwillig)</label><input id="s_alter" name="alter" type="text" maxlength="30"></div>
+        <div class="feld"><label for="s_kontakt">Telefon oder E-Mail</label><input id="s_kontakt" name="kontakt" type="text" maxlength="120"></div>
+        <div class="feld"><label for="s_nachricht">Nachricht (freiwillig)</label><textarea id="s_nachricht" name="nachricht" maxlength="600"></textarea></div>
+        <input class="honig" name="webseite" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div id="schnupper-meldung" hidden role="status"></div>
+        <button class="knopf leer" type="submit">Anfrage senden</button>
+      </form>
+      <p style="margin:20px 0 0">Oder per Mail an <a data-kontakt-mail href="mailto:dpsg-grafenau@gmx.de">dpsg-grafenau@gmx.de</a></p>
+      <p data-kontakt-telefon hidden></p>
+      <p class="klein" data-kontakt-stavos style="margin:0">Stammesvorsitzende: Sebastian Graf und Simon Schießl</p>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="fuss">
+  <div class="huelle">
+    <a href="impressum/">Impressum</a>
+    <a href="datenschutz/">Datenschutz</a>
+    <span>DPSG Stamm Grafenau</span>
+  </div>
+</footer>
+<script src="assets/konfig.js"></script>
+<script src="assets/seite.js"></script>
+</body>
+</html>
