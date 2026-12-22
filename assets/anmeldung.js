@@ -29,7 +29,11 @@
   async function laden() {
     let d = null;
     if (S.KONFIG.api) {
-      try { d = await S.holeJson(S.KONFIG.api + '?a=aktion&pfad=' + encodeURIComponent(PFAD)); } catch (e) { d = null; }
+      // Apps Script braucht nach längerer Pause manchmal über zehn Sekunden. Deshalb lange warten und einmal nachfragen.
+      const url = S.KONFIG.api + '?a=aktion&pfad=' + encodeURIComponent(PFAD);
+      for (let versuch = 0; versuch < 2 && !d; versuch++) {
+        try { d = await S.holeJson(url, 25000); } catch (e) { d = null; }
+      }
     }
     if (!d) {
       try {
