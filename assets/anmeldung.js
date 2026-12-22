@@ -32,7 +32,7 @@
       // Apps Script braucht nach längerer Pause manchmal über zehn Sekunden. Deshalb lange warten und einmal nachfragen.
       const url = S.KONFIG.api + '?a=aktion&pfad=' + encodeURIComponent(PFAD);
       for (let versuch = 0; versuch < 2 && !d; versuch++) {
-        try { d = await S.holeJson(url, 25000); } catch (e) { d = null; }
+        try { d = await S.holeJson(url, 20000); } catch (e) { d = null; }
       }
     }
     if (!d) {

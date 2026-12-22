@@ -652,7 +652,7 @@
   // Jedes getippte Wort muss der Anfang eines Namensteils sein; Groß/klein, ß/ss und Umlaute egal.
   function namePlain(t) { return String(t || '').toLowerCase().replace(/ß/g, 'ss').replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
   function namenTreffer(namen, eingabe) {
-    const teile = namePlain(eingabe).split(/[\s,]+/).filter(Boolean);
+    const teile = namePlain(eingabe).split(/[\s,-]+/).filter(Boolean);
     if (!teile.length) return [];
     return namen.filter((n) => {
       const woerter = namePlain(n).split(/[\s-]+/);
@@ -665,8 +665,8 @@
     return namen.find((n) => namePlain(n) === namePlain(t)) || t;
   }
   // Aufklappliste unter dem Namensfeld, wie bei einer Suche: tippen, Liste klappt auf, Namen antippen.
-  let namenlisteZu = null; // schließt die gerade offene Liste, wenn man woanders hintippt
-  document.addEventListener('pointerdown', (ev) => { if (namenlisteZu) namenlisteZu(ev.target); }, true);
+  let namenlisteZu = null; // schließt die gerade offene Liste, wenn man woanders hintippt (nicht beim Scrollen)
+  document.addEventListener('click', (ev) => { if (namenlisteZu) namenlisteZu(ev.target); }, true);
   function namenFeld(namen) {
     const eingabe = feld('bk_name', {
       autocomplete: 'off', autocapitalize: 'words', spellcheck: 'false', enterkeyhint: 'next', placeholder: 'Name eintippen',
@@ -703,7 +703,7 @@
     }
     // Mit dem Finger gewählt: Tastatur zu, damit die Betrag-Knöpfe sichtbar sind. Mit der Tastatur gewählt: Fokus bleibt im Feld.
     function nehmen(n, mitTastatur) { eingabe.value = n; E.bk_name = n; hinweis.textContent = ''; schliessen(); if (mitTastatur) eingabe.focus(); else eingabe.blur(); }
-    eingabe.addEventListener('input', oeffnen);
+    eingabe.addEventListener('input', () => { delete E.bk_gastOk; oeffnen(); });
     eingabe.addEventListener('focus', oeffnen);
     eingabe.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== eingabe) schliessen(); }, 200));
     eingabe.addEventListener('keydown', (ev) => {
@@ -743,9 +743,11 @@
           const name = bekannterName(namen, E.bk_name), betrag = zahl(E.bk_betrag), bei = E.bk_bei || '';
           if (!name) { toast('Name fehlt'); return; }
           // "we" getippt und nicht angetippt: nicht still als Person "we" speichern. Ein Gast, dessen Name zufällig
-          // zu jemandem in der Liste passt, geht mit einem zweiten Tippen auf Speichern.
-          if (namen.indexOf(name) < 0 && namenTreffer(namen, name).length && E.bk_gastOk !== namePlain(name)) {
-            E.bk_gastOk = namePlain(name);
+          // zu jemandem in der Liste passt, geht mit einem zweiten Tippen auf Speichern. Ein versehentlicher
+          // Doppeltipp (unter einer Sekunde) zählt nicht als zweites Tippen.
+          const gastOk = String(E.bk_gastOk || '').split('|');
+          if (namen.indexOf(name) < 0 && namenTreffer(namen, name).length && !(gastOk[0] === namePlain(name) && Date.now() - Number(gastOk[1]) >= 1000)) {
+            E.bk_gastOk = namePlain(name) + '|' + Date.now();
             toast('Bitte den Namen in der Liste antippen. Ist es ein Gast, nochmal auf Speichern tippen.');
             nf.oeffnen();
             return;
