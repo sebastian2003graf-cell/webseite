@@ -4,9 +4,16 @@
   const S = window.STAMM;
   const el = S.el;
   // Feste Kurzpfade stehen im Seitenkopf, neue Aktionen kommen über /anmeldung/#<pfad>
-  const ankerPfad = () => { let h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch (e) { /* kaputter Anker */ } return h.toLowerCase().replace(/[^a-z0-9-]/g, ''); };
-  const PFAD = document.body.getAttribute('data-pfad') || ankerPfad();
-  if (!document.body.getAttribute('data-pfad')) window.addEventListener('hashchange', () => { if (ankerPfad() !== PFAD) location.reload(); });
+  const ankerPfad = () => {
+    let h = location.hash.slice(1).split('&')[0];
+    if (/^k=/.test(h)) return ''; // eigener Link aus der Mail, der Pfad kommt dann von der Schnittstelle
+    try { h = decodeURIComponent(h); } catch (e) { /* kaputter Anker */ }
+    return h.toLowerCase().replace(/[^a-z0-9-]/g, '');
+  };
+  const FESTER_PFAD = document.body.getAttribute('data-pfad') || '';
+  let PFAD = FESTER_PFAD || ankerPfad();
+  // Anderer Pfad im Anker oder ein eigener Link (#k=…) im selben Tab: neu laden
+  window.addEventListener('hashchange', () => { if (/(?:^#|&)k=/.test(location.hash) || (!FESTER_PFAD && ankerPfad() !== PFAD)) location.reload(); });
   const app = document.getElementById('app');
   let aktion = null;
   let kontakt = { mail: 'dpsg-grafenau@gmx.de', telefon: '' };
@@ -27,6 +34,8 @@
   }
 
   async function laden() {
+    const k = linkSchluessel();
+    if (k) return meineLaden(k);
     let d = null;
     if (S.KONFIG.api) {
       // Apps Script braucht nach längerer Pause manchmal über zehn Sekunden. Deshalb lange warten und einmal nachfragen.
@@ -114,6 +123,7 @@
     // Nur Du-Formulare (z. B. Waldmichl): dann auch hier du, sonst Sie für die Eltern
     const du = aktion && aktion.formulare && aktion.formulare.length && aktion.formulare.every((x) => x.anrede === 'du');
     const f = el('form', { style: 'margin-top:12px' }, [
+      el('p', { text: du ? 'Am schnellsten geht es über den Link in deiner Bestätigungsmail. Ohne Link schreib uns hier.' : 'Am schnellsten geht es über den Link in Ihrer Bestätigungsmail. Ohne Link schreiben Sie uns hier.' }),
       feldText('a_name', du ? 'Dein Name' : 'Name des angemeldeten Kindes oder Ihr Name', 'text'),
       feldText('a_tel', du ? 'Deine Handynummer' : 'Ihre Handynummer', 'tel'),
       el('div', { klasse: 'feld' }, [el('label', { for: 'a_wunsch', text: du ? 'Was möchtest du ändern?' : 'Was möchten Sie ändern?' }), el('textarea', { id: 'a_wunsch', name: 'a_wunsch', maxlength: 600 })]),
@@ -138,6 +148,213 @@
 
   function feldText(id, label, typ) {
     return el('div', { klasse: 'feld' }, [el('label', { for: id, text: label }), el('input', { id, name: id, type: typ, maxlength: 120 })]);
+  }
+
+  // ------------------------------------------------------------ Eigene Anmeldung über den Link aus der Mail
+  // #k=<Schlüssel> öffnet die eigene Anmeldung zum Ansehen, Ändern oder Absagen. Der Schlüssel verschwindet sofort
+  // aus der Adresszeile, damit er beim Weitergeben der Seite nicht mitgeht. Er bleibt nur im Verlaufseintrag dieses Tabs
+  // (history.state): Neu laden geht, wer aber über die Startseite wieder auf die Aktion kommt, sieht die normale Seite.
+  const istSchluessel = (k) => typeof k === 'string' && /^[0-9a-f]{32}$/.test(k);
+  function linkSchluessel() {
+    const m = /(?:^#|&)k=([^&]*)/.exec(location.hash);
+    if (m) {
+      const k = /^[0-9a-f]{32}$/i.test(m[1]) ? m[1].toLowerCase() : 'kaputt';
+      history.replaceState(k === 'kaputt' ? null : { k }, '', location.pathname + location.search);
+      return k;
+    }
+    const st = history.state;
+    return st && istSchluessel(st.k) ? st.k : '';
+  }
+  function merkeLink(k, anker) { history.replaceState({ k }, '', location.pathname + location.search + (anker === undefined ? location.hash : anker)); }
+  function vergissLink() { history.replaceState(null, '', location.pathname + location.search + location.hash); }
+
+  function linkFehler(titel, text) {
+    zeige([el('h1', { text: titel }), el('p', { text }), kontaktZeile(),
+      el('div', { klasse: 'knopfreihe' }, [el('a', { klasse: 'knopf leer', href: S.BASIS, text: 'Zur Startseite' })])]);
+  }
+
+  async function meineLaden(k) {
+    if (k === 'kaputt') return linkFehler('Der Link ist nicht vollständig', 'Bitte den ganzen Link aus der Mail öffnen. Manche Mail-Programme teilen lange Links auf. Dann den Link aus der Mail kopieren und komplett in die Adresszeile einfügen.');
+    if (!S.KONFIG.api) return linkFehler('Gerade keine Verbindung', 'Die eigene Anmeldung lässt sich nur mit Verbindung zur Tabelle öffnen.');
+    zeige(el('p', { klasse: 'grau', style: 'margin-top:24px', text: 'Die Anmeldung wird geladen …' }));
+    let r = null;
+    // Apps Script braucht nach längerer Pause manchmal lange, deshalb einmal nachfragen
+    for (let versuch = 0; versuch < 2 && !r; versuch++) {
+      try { r = await S.sende({ typ: 'meine', op: 'lade', k }); } catch (e) { r = null; }
+    }
+    if (!r) return linkFehler('Gerade keine Verbindung', 'Die Anmeldung konnte nicht geladen werden. Bitte die Seite in ein paar Minuten neu laden oder den Link in der Mail noch einmal antippen.');
+    if (!r.ok) {
+      if (r.unbekannt) vergissLink();
+      return linkFehler(r.unbekannt ? 'Dieser Link gilt nicht (mehr)' : 'Das hat nicht geklappt', r.fehler || 'Bitte den neuesten Link aus den Mails nehmen.');
+    }
+    meineZeigen(k, r);
+  }
+
+  function meineZeigen(k, r, hinweis) {
+    aktion = r.aktion;
+    if (aktion.kontakt) kontakt = aktion.kontakt;
+    // Neue Mail-Adresse eingetragen: Es gibt einen neuen Link, der alte gilt nicht mehr
+    if (istSchluessel(r.neuerLink)) k = r.neuerLink;
+    if (!FESTER_PFAD) PFAD = aktion.pfad;
+    merkeLink(k, FESTER_PFAD ? '' : '#' + encodeURIComponent(PFAD));
+    document.title = (aktion.name || 'Anmeldung') + ' – DPSG Stamm Grafenau';
+    const m = r.anmeldung, du = m.anrede === 'du';
+    const felder = [].concat(...m.schritte.map((s) => s.felder));
+    const teile = [];
+    if (hinweis) teile.push(el('div', { klasse: 'meldung gut', role: 'status', text: hinweis }));
+    teile.push(el('h1', { text: du ? 'Deine Anmeldung' : 'Ihre Anmeldung' }));
+    teile.push(el('p', { style: 'font-size:1.15rem', text: m.name + ', ' + aktion.name }));
+    const stand = el('dl', { klasse: 'uebersicht' }, [
+      el('dt', { text: 'Anmeldenummer' }), el('dd', { text: m.nr || '–' }),
+      el('dt', { text: 'Stand' }), el('dd', { text: { angemeldet: 'angemeldet', Warteliste: 'auf der Warteliste', abgesagt: 'abgesagt' }[m.status] || m.status })
+    ]);
+    if (m.betragSoll && m.status !== 'abgesagt') {
+      stand.appendChild(el('dt', { text: 'Beitrag' }));
+      stand.appendChild(el('dd', { text: m.betragSoll + ' €' + (m.bezahltIst ? ', davon bezahlt ' + m.bezahltIst + ' €' : '') }));
+    }
+    teile.push(stand);
+    const bis = m.bis ? S.zeitraum(m.bis, null, true) : '';
+
+    if (m.status === 'abgesagt' || !m.aenderbar) {
+      teile.push(el('div', { klasse: 'meldung gut', style: 'margin-top:20px', text: m.status === 'abgesagt'
+        ? (du ? 'Diese Anmeldung ist abgesagt. War das ein Versehen? Dann schreib uns.' : 'Diese Anmeldung ist abgesagt. War das ein Versehen? Dann schreiben Sie uns bitte.')
+        : m.ohneNr ? (du ? 'Ändern über den Link geht bei dieser Anmeldung gerade nicht. Bitte schreib uns.' : 'Ändern über den Link geht bei dieser Anmeldung gerade nicht. Bitte schreiben Sie uns.')
+        : (bis ? 'Selbst ändern ging bis ' + bis + '.' : 'Selbst ändern geht nicht mehr.') + ' Jetzt bitte per Mail oder Anruf.' }));
+      if (m.status !== 'abgesagt') {
+        const dl = el('dl', { klasse: 'uebersicht' });
+        felder.forEach((fd) => {
+          const v = m.werte[fd.key];
+          let t = Array.isArray(v) ? v.map((iso) => S.kurz(S.datumAus(iso), true)).join(', ') : v;
+          if (fd.typ === 'date' && v) t = S.kurz(S.datumAus(v)) + S.datumAus(v).getFullYear();
+          dl.appendChild(el('dt', { text: fd.label }));
+          dl.appendChild(el('dd', { text: t || '–' }));
+        });
+        teile.push(dl);
+      }
+      teile.push(kontaktZeile());
+      teile.push(el('div', { klasse: 'knopfreihe' }, [el('button', { klasse: 'knopf leer', type: 'button', text: 'Zur Seite der Aktion', onclick: zurAktion })]));
+      return zeige(teile);
+    }
+
+    teile.push(el('p', { text: (du ? 'Hier kannst du deine Angaben ändern' : 'Hier können Sie Ihre Angaben ändern') + (bis ? ', bis ' + bis : '') + '. Nach dem Speichern kommt eine Bestätigung per Mail.' }));
+    const gesperrt = m.nichtAenderbar || [];
+    if (gesperrt.length) {
+      const liste = gesperrt.length > 1 ? gesperrt.slice(0, -1).join(', ') + ' und ' + gesperrt[gesperrt.length - 1] : gesperrt[0];
+      const mehrzahl = gesperrt.length > 1 || /^(die |Gesundheitsangaben)/.test(gesperrt[0]);
+      teile.push(el('p', { klasse: 'grau', text: du
+        ? liste + ' kannst du hier nicht ändern. Ist da etwas falsch oder neu, schreib uns oder ruf an.'
+        : liste + (mehrzahl ? ' lassen' : ' lässt') + ' sich hier nicht ändern. Ist dort etwas falsch oder neu, schreiben Sie uns bitte oder rufen Sie an.' }));
+    }
+    const meldung = el('div', { klasse: 'meldung', hidden: true, role: 'alert' });
+    const knopf = el('button', { klasse: 'knopf gruen breit', type: 'submit', text: 'Änderungen speichern' });
+    const form = el('form', { novalidate: true });
+    m.schritte.forEach((s) => {
+      form.appendChild(el('h2', { text: s.titel, style: 'margin-top:26px' }));
+      s.felder.forEach((fd) => form.appendChild(feld(fd, m.werte)));
+    });
+    form.appendChild(meldung);
+    form.appendChild(knopf);
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (knopf.disabled) return;
+      const werte = {};
+      liesFelder(form, felder, werte);
+      const fehler = pruefeFelder(form, felder, werte);
+      if (fehler) { meldung.hidden = false; meldung.textContent = fehler; return; }
+      meldung.hidden = true;
+      knopf.disabled = true; knopf.textContent = 'Wird gespeichert …';
+      try {
+        const r2 = await S.sende({ typ: 'meine', op: 'speichere', k, werte });
+        if (!r2.ok) throw Object.assign(new Error('abgelehnt'), { text: r2.fehler });
+        meineZeigen(k, r2, r2.nichtsGeaendert ? 'Diese Angaben sind gespeichert.'
+          : r2.mailGesendet === false ? 'Gespeichert. Die Bestätigungsmail konnte gerade nicht verschickt werden.'
+            : r2.neuerLink ? 'Gespeichert. An die neue Adresse kommt gleich ein neuer Link, der bisherige gilt nicht mehr.'
+              : 'Gespeichert. Die Bestätigung kommt gleich per Mail.');
+      } catch (e) {
+        meldung.hidden = false;
+        meldung.textContent = e.text || 'Gerade keine Verbindung. Bitte gleich noch einmal auf „Änderungen speichern“ tippen.';
+        knopf.disabled = false; knopf.textContent = 'Änderungen speichern';
+      }
+    });
+    teile.push(form);
+
+    // Absagen: zweimal tippen, damit es nicht aus Versehen passiert
+    const absMeldung = el('div', { klasse: 'meldung', hidden: true, role: 'alert' });
+    const absKnopf = el('button', { klasse: 'knopf leer', type: 'button', text: 'Anmeldung absagen' });
+    let scharf = 0;
+    absKnopf.addEventListener('click', async () => {
+      if (absKnopf.disabled) return;
+      const seit = Date.now() - scharf;
+      if (scharf && seit < 1000) return; // versehentlicher Doppeltipp zählt nicht als Bestätigung
+      if (!scharf || seit > 8000) {
+        scharf = Date.now();
+        absKnopf.textContent = 'Wirklich absagen? Zum Bestätigen noch einmal tippen';
+        setTimeout(() => { if (scharf && Date.now() - scharf >= 8000 && !absKnopf.disabled) { scharf = 0; absKnopf.textContent = 'Anmeldung absagen'; } }, 8100);
+        return;
+      }
+      absKnopf.disabled = true; absKnopf.textContent = 'Wird abgesagt …'; absMeldung.hidden = true;
+      try {
+        const r3 = await S.sende({ typ: 'meine', op: 'absagen', k });
+        if (!r3.ok) throw Object.assign(new Error('abgelehnt'), { text: r3.fehler });
+        meineZeigen(k, r3, r3.mailGesendet === false ? 'Abgesagt. Die Bestätigungsmail konnte gerade nicht verschickt werden.' : 'Abgesagt. Die Bestätigung kommt gleich per Mail.');
+      } catch (e) {
+        absMeldung.hidden = false;
+        absMeldung.textContent = e.text || 'Gerade keine Verbindung. Bitte gleich noch einmal versuchen.';
+        scharf = 0; absKnopf.disabled = false; absKnopf.textContent = 'Anmeldung absagen';
+      }
+    });
+    teile.push(el('details', { klasse: 'mehr', style: 'margin-top:28px' }, [
+      el('summary', { text: du ? 'Doch nicht dabei? Absagen' : 'Absagen' }),
+      el('p', { style: 'margin-top:8px', text: (m.bezahltIst ? 'Wegen des schon bezahlten Beitrags melden wir uns. ' : '') + 'Nach dem Absagen kommt eine Bestätigung per Mail.' }),
+      absMeldung, absKnopf
+    ]));
+    teile.push(kontaktZeile());
+    teile.push(el('div', { klasse: 'knopfreihe' }, [el('button', { klasse: 'knopf leer', type: 'button', text: 'Zur Seite der Aktion', onclick: zurAktion })]));
+    zeige(teile);
+  }
+
+  // Zurück zur normalen Seite der Aktion (z. B. um ein Geschwisterkind anzumelden). Der Link gilt dann in diesem Tab nicht mehr.
+  function zurAktion() {
+    vergissLink();
+    einstieg();
+  }
+
+  // ------------------------------------------------------------ Felder lesen und prüfen (Assistent und eigene Anmeldung)
+  function liesFelder(form, felder, ziel) {
+    felder.forEach((fd) => {
+      if (fd.typ === 'tage') ziel[fd.key] = Array.from(form.querySelectorAll('input[name="' + fd.key + '"]:checked')).map((x) => x.value);
+      else if (fd.typ === 'haken') ziel[fd.key] = !!form.querySelector('input[name="' + fd.key + '"]:checked');
+      else if (fd.typ === 'janein' || (fd.typ === 'auswahl' && fd.optionen.length <= 4)) {
+        const x = form.querySelector('input[name="' + fd.key + '"]:checked'); ziel[fd.key] = x ? x.value : '';
+      } else { const x = form.querySelector('[name="' + fd.key + '"]'); ziel[fd.key] = x ? x.value.trim() : ''; }
+    });
+  }
+
+  function pruefeFelder(form, felder, werte) {
+    form.querySelectorAll('.hatfehler').forEach((x) => x.classList.remove('hatfehler'));
+    form.querySelectorAll('.fehler').forEach((x) => x.remove());
+    let erste = null;
+    felder.forEach((fd) => {
+      const v = werte[fd.key];
+      let fehler = '';
+      if (fd.typ === 'tage') { if (fd.pflicht && !v.length) fehler = 'Bitte mindestens einen Tag auswählen.'; }
+      else if (fd.typ === 'haken') { if (fd.pflicht && !v) fehler = 'Bitte bestätigen.'; }
+      else if (fd.pflicht && !v) fehler = 'Bitte ausfüllen.';
+      else if (v && fd.typ === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) fehler = 'Bitte eine gültige E-Mail-Adresse eingeben.';
+      else if (v && fd.typ === 'tel' && v.replace(/\D/g, '').length < 6) fehler = 'Die Nummer ist zu kurz.';
+      else if (v && fd.typ === 'date') { const d = S.datumAus(v); if (!d || d > new Date() || d.getFullYear() < 1930) fehler = 'Bitte ein gültiges Datum eingeben.'; }
+      else if (v && fd.typ === 'zahl') { const n = parseInt(v, 10); if (isNaN(n) || n < (fd.min || 0) || n > (fd.max || 999)) fehler = 'Bitte eine Zahl eingeben.'; }
+      if (fehler) {
+        const box = form.querySelector('[data-feld="' + fd.key + '"]');
+        box.classList.add('hatfehler');
+        box.appendChild(el('p', { klasse: 'fehler', id: 'f-' + fd.key, text: fehler }));
+        const inp = box.querySelector('input, select, textarea');
+        if (inp) inp.setAttribute('aria-describedby', 'f-' + fd.key);
+        if (!erste) erste = inp;
+      }
+    });
+    if (erste) { erste.focus(); return 'Bitte die rot markierten Felder prüfen.'; }
+    return '';
   }
 
   // ------------------------------------------------------------ Assistent
@@ -269,42 +486,11 @@
     }
 
     function lies(form, s) {
-      s.felder.forEach((fd) => {
-        if (fd.typ === 'tage') zustand.werte[fd.key] = Array.from(form.querySelectorAll('input[name="' + fd.key + '"]:checked')).map((x) => x.value);
-        else if (fd.typ === 'haken') zustand.werte[fd.key] = !!form.querySelector('input[name="' + fd.key + '"]:checked');
-        else if (fd.typ === 'janein' || (fd.typ === 'auswahl' && fd.optionen.length <= 4)) {
-          const x = form.querySelector('input[name="' + fd.key + '"]:checked'); zustand.werte[fd.key] = x ? x.value : '';
-        } else { const x = form.querySelector('[name="' + fd.key + '"]'); zustand.werte[fd.key] = x ? x.value.trim() : ''; }
-      });
+      liesFelder(form, s.felder, zustand.werte);
       speichereEntwurf(f, zustand.werte);
     }
 
-    function pruefe(form, s) {
-      form.querySelectorAll('.hatfehler').forEach((x) => x.classList.remove('hatfehler'));
-      form.querySelectorAll('.fehler').forEach((x) => x.remove());
-      let erste = null;
-      s.felder.forEach((fd) => {
-        const v = zustand.werte[fd.key];
-        let fehler = '';
-        if (fd.typ === 'tage') { if (fd.pflicht && !v.length) fehler = 'Bitte mindestens einen Tag auswählen.'; }
-        else if (fd.typ === 'haken') { if (fd.pflicht && !v) fehler = 'Bitte bestätigen.'; }
-        else if (fd.pflicht && !v) fehler = 'Bitte ausfüllen.';
-        else if (v && fd.typ === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) fehler = 'Bitte eine gültige E-Mail-Adresse eingeben.';
-        else if (v && fd.typ === 'tel' && v.replace(/\D/g, '').length < 6) fehler = 'Die Nummer ist zu kurz.';
-        else if (v && fd.typ === 'date') { const d = S.datumAus(v); if (!d || d > new Date() || d.getFullYear() < 1930) fehler = 'Bitte ein gültiges Datum eingeben.'; }
-        else if (v && fd.typ === 'zahl') { const n = parseInt(v, 10); if (isNaN(n) || n < (fd.min || 0) || n > (fd.max || 999)) fehler = 'Bitte eine Zahl eingeben.'; }
-        if (fehler) {
-          const box = form.querySelector('[data-feld="' + fd.key + '"]');
-          box.classList.add('hatfehler');
-          box.appendChild(el('p', { klasse: 'fehler', id: 'f-' + fd.key, text: fehler }));
-          const inp = box.querySelector('input, select, textarea');
-          if (inp) inp.setAttribute('aria-describedby', 'f-' + fd.key);
-          if (!erste) erste = inp;
-        }
-      });
-      if (erste) { erste.focus(); return 'Bitte die rot markierten Felder prüfen.'; }
-      return '';
-    }
+    function pruefe(form, s) { return pruefeFelder(form, s.felder, zustand.werte); }
 
     function uebersichtZeile(dl, fd, v) {
       let t = Array.isArray(v) ? v.map((iso) => S.kurz(S.datumAus(iso), true)).join(', ') : v === true ? 'ja' : v === false ? 'nein' : v;
@@ -467,8 +653,8 @@
       }
     }
     const du = f.anrede === 'du';
-    if (r.schonAngemeldet) teile.push(el('p', { text: du ? 'Die Bestätigung hast du schon per Mail bekommen. Etwas ändern? Einfach auf die Mail antworten.' : 'Die Bestätigung haben Sie schon per Mail bekommen. Etwas ändern? Einfach auf die Mail antworten.' }));
-    else teile.push(el('p', { text: du ? 'Eine Bestätigung kommt gleich per Mail. Falls nicht, schau bitte auch im Spam-Ordner nach.' : 'Eine Bestätigung kommt gleich per Mail. Falls nicht, schauen Sie bitte auch im Spam-Ordner nach.' }));
+    if (r.schonAngemeldet) teile.push(el('p', { text: du ? 'Die Bestätigung hast du schon per Mail bekommen. Etwas ändern? Über den Link in der Mail oder einfach auf die Mail antworten.' : 'Die Bestätigung haben Sie schon per Mail bekommen. Etwas ändern? Über den Link in der Mail oder einfach auf die Mail antworten.' }));
+    else teile.push(el('p', { text: du ? 'Eine Bestätigung kommt gleich per Mail. Darin steht ein Link, über den du selbst ändern oder absagen kannst. Falls keine Mail kommt, schau bitte auch im Spam-Ordner nach.' : 'Eine Bestätigung kommt gleich per Mail. Darin steht ein Link, über den Sie selbst ändern oder absagen können. Falls keine Mail kommt, schauen Sie bitte auch im Spam-Ordner nach.' }));
     teile.push(kontaktZeile());
     const knoepfe = [];
     if (r.eltern && f.key.indexOf('kind') === 0) knoepfe.push(el('button', { klasse: 'knopf', type: 'button', text: 'Geschwisterkind anmelden', onclick: () => {
@@ -526,7 +712,7 @@
       }
       teile.push(zahl);
     }
-    teile.push(el('p', { text: 'Für jedes Kind kommt gleich eine eigene Bestätigung per Mail. Falls nicht, schauen Sie bitte auch im Spam-Ordner nach.' }));
+    teile.push(el('p', { text: 'Für jedes Kind kommt gleich eine eigene Bestätigung per Mail, jeweils mit einem Link, über den Sie selbst ändern oder absagen können. Falls keine Mail kommt, schauen Sie bitte auch im Spam-Ordner nach.' }));
     teile.push(kontaktZeile());
     const eltern = (liste.find((r) => r.eltern) || {}).eltern;
     const knoepfe = [];
